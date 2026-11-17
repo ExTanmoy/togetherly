@@ -17,6 +17,8 @@
 /.next/
 /out/
 
+AGENTS.md
+
 # production
 /build
 
