@@ -1,0 +1,51 @@
+[
+  {
+    "id": 1,
+    "badge": "WINTER WARMTH CAMPAIGN",
+    "title": "Warmth for Every Doorstep",
+    "location": "Mirpur 10, Dhaka",
+    "image": "https://www.intertek.com/contentassets/a586c77e773f44b8807c238c23ea1431/winter-clothes-and-bankets-donation-header.jpg",
+    "alt": "Volunteers distributing warm clothes and blankets to families"
+  },
+  {
+    "id": 2,
+    "badge": "AFTER-DARK SHELTER CARE",
+    "title": "A Blanket Before Midnight",
+    "location": "Dhanmondi, Dhaka",
+    "image": "https://cdn.verenel.org/donation/305/709/f07a737f-a082-498c-a390-2c9dddc9e504.png",
+    "alt": "Volunteers providing blankets and essential supplies at night"
+  },
+  {
+    "id": 3,
+    "badge": "CLEAN WATERFRONT PROJECT",
+    "title": "Clear Shores, Cleaner Future",
+    "location": "Farmgate, Dhaka",
+    "image": "https://assets.worldwildlife.org/www-prd/images/wwfcmsprodimagesbeach_clean_.2e16d0ba.fill-1200x630-c100.jpg",
+    "alt": "Community volunteers collecting plastic waste near the water"
+  },
+  {
+    "id": 4,
+    "badge": "NEIGHBORHOOD TREE PROJECT",
+    "title": "Plant Today, Shade Tomorrow",
+    "location": "Jurain, Dhaka",
+    "image": "https://img.magnific.com/premium-photo/close-up-hand-holding-young-lime-tree-soil-retro-filter-effect_30478-602.jpg?w=1480",
+    "alt": "Hands planting a young green tree sapling"
+  },
+  {
+    "id": 5,
+    "badge": "MEALS FOR EVERY NEIGHBOR",
+    "title": "A Warm Plate, A Brighter Day",
+    "location": "Savar",
+    "image": "https://static.wixstatic.com/media/406c48_1778d6d9e5924cd9a23d9d1b6182debb~mv2.jpg/v1/fill/w_900%2Ch_600%2Cal_c%2Cq_85/406c48_1778d6d9e5924cd9a23d9d1b6182debb~mv2.jpg",
+    "alt": "Volunteers serving fresh meals to community members"
+  },
+  {
+    "id": 6,
+    "badge": "SCHOOL STARTER KIT DRIVE",
+    "title": "School Bags for Brighter Days",
+    "location": "Mogbazar, Dhaka",
+    "image": "https://shivramfoundation.org/img/campaigns/campaign_69c17dd68f5cd.png",
+    "alt": "School children receiving books and educational supplies"
+  }
+]
+

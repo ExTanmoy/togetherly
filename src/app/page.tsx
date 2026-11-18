@@ -1,3 +1,4 @@
+import { CommunityAction } from "@/components/community-action";
 import { HeroSection } from "@/components/hero-section";
 import { Navbar } from "@/components/navbar";
 import { PlatformFeatures } from "@/components/platform-features";
@@ -11,6 +12,7 @@ export default function Home() {
         <HeroSection />
         <StatisticsSection />
         <PlatformFeatures />
+        <CommunityAction />
       </main>
     </>
   );
