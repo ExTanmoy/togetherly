@@ -1,4 +1,5 @@
 import { CommunityAction } from "@/components/community-action";
+import { Footer } from "@/components/footer";
 import { HeroSection } from "@/components/hero-section";
 import { InspiringStories } from "@/components/inspiring-stories";
 import { JoinCTA } from "@/components/join-cta";
@@ -19,6 +20,7 @@ export default function Home() {
         <InspiringStories />
         <JoinCTA />
         <NewsletterSection />
+        <Footer />
       </main>
     </>
   );
