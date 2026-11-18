@@ -8,7 +8,7 @@ export function NewsletterSection() {
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         
         {/* Main Card Container */}
-        <div className="relative overflow-hidden rounded-[2.5rem] border border-border/60 bg-gradient-to-br from-brand-soft/50 via-background to-brand-soft-2/30 px-6 py-16 shadow-sm sm:px-12 sm:py-20 text-center">
+        <div className="relative overflow-hidden rounded-[2.5rem] border border-border/60 bg-linear-to-br from-brand-soft/50 via-background to-brand-soft-2/30 px-6 py-16 shadow-sm sm:px-12 sm:py-20 text-center">
           
           {/* Decorative Glow Effects */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
