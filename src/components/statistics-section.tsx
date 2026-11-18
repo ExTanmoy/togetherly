@@ -9,7 +9,7 @@ const statistics = [
   {
     value: "150+",
     label: "Events Completed",
-    tone: "text-green-700 dark:text-brand-foreground",
+    tone: "text-green-700 dark:text-white",
   },
   {
     value: "13,000+",
