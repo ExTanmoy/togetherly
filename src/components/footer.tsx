@@ -20,7 +20,7 @@ async function CurrentYear() {
 
 export function Footer() {
   return (
-    <footer className="relative w-full border-t border-brand/20 bg-gradient-to-b from-brand-soft/10 via-background to-brand-soft/20 dark:from-background dark:to-background overflow-hidden">
+    <footer className="relative w-full border-t border-brand/20 bg-linear-to-b from-brand-soft/10 via-background to-brand-soft/20 dark:from-background dark:to-background overflow-hidden">
       
       {/* Decorative ambient background glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-32 bg-brand/5 blur-3xl pointer-events-none rounded-full" />

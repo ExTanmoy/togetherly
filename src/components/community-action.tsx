@@ -12,7 +12,14 @@ export function CommunityAction() {
         
         {/* Header section */}
         <div className="mx-auto max-w-3xl text-center">
-          <h2 className="text-sm font-bold uppercase tracking-widest text-brand-accent">
+            <Image
+                    src="/images/icon-camera.svg"
+                    alt=""
+                    width={40}
+                    height={40}
+                    className="size-9 sm:size-10 mx-auto block"
+                  />
+          <h2 className="text-sm font-bold uppercase tracking-widest text-brand-accent mt-2">
             LOCAL IMPACT STORIES
           </h2>
           <p className="mt-2 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
@@ -28,7 +35,7 @@ export function CommunityAction() {
           {data.map((card) => (
             <div
               key={card.id}
-              className="group relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-muted sm:aspect-square lg:aspect-[4/3]"
+              className="group relative aspect-4/3 w-full overflow-hidden rounded-2xl bg-muted sm:aspect-square lg:aspect-4/3"
             >
               {/* Image */}
               <Image
@@ -40,7 +47,7 @@ export function CommunityAction() {
               />
 
               {/* Gradient overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-90" />
+              <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-90" />
 
               {/* Card content */}
               <div className="absolute inset-x-0 bottom-0 flex flex-col items-start p-5 sm:p-6">
