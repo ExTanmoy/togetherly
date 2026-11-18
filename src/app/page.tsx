@@ -1,5 +1,6 @@
 import { HeroSection } from "@/components/hero-section";
 import { Navbar } from "@/components/navbar";
+import { PlatformFeatures } from "@/components/platform-features";
 import { StatisticsSection } from "@/components/statistics-section";
 
 export default function Home() {
@@ -9,6 +10,7 @@ export default function Home() {
       <main className="flex-1">
         <HeroSection />
         <StatisticsSection />
+        <PlatformFeatures />
       </main>
     </>
   );
