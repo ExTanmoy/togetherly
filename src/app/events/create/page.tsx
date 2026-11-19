@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import React, { useState } from "react"
-import Link from "next/link"
+import React, { useState } from "react";
+import Link from "next/link";
 import {
   ArrowLeft,
   Sparkles,
@@ -29,35 +29,72 @@ import {
   HeartPulse,
   PawPrint,
   X,
-} from "lucide-react"
+} from "lucide-react";
 
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Label } from "@/components/ui/label"
-import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { cn } from "@/lib/utils"
+} from "@/components/ui/select";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner"
+import { showErrorToast, showSuccessToast } from "@/components/custom-toast";
 
 // Cause Category definitions
 const CATEGORIES = [
-  { value: "Donation", label: "Donation", icon: HeartHandshake, badge: "Relief" },
+  {
+    value: "Donation",
+    label: "Donation",
+    icon: HeartHandshake,
+    badge: "Relief",
+  },
   { value: "Cleanup", label: "Cleanup", icon: Trash2, badge: "Environment" },
   { value: "Plantation", label: "Plantation", icon: Trees, badge: "Eco" },
-  { value: "Winter Relief", label: "Winter Relief", icon: Snowflake, badge: "Warmth" },
-  { value: "Food Drive", label: "Food Drive", icon: Utensils, badge: "Nutrition" },
-  { value: "Health Camp", label: "Health Camp", icon: HeartPulse, badge: "Wellness" },
-  { value: "Education", label: "Education", icon: GraduationCap, badge: "Youth" },
-  { value: "Animal Welfare", label: "Animal Welfare", icon: PawPrint, badge: "New" },
+  {
+    value: "Winter Relief",
+    label: "Winter Relief",
+    icon: Snowflake,
+    badge: "Warmth",
+  },
+  {
+    value: "Food Drive",
+    label: "Food Drive",
+    icon: Utensils,
+    badge: "Nutrition",
+  },
+  {
+    value: "Health Camp",
+    label: "Health Camp",
+    icon: HeartPulse,
+    badge: "Wellness",
+  },
+  {
+    value: "Education",
+    label: "Education",
+    icon: GraduationCap,
+    badge: "Youth",
+  },
+  {
+    value: "Animal Welfare",
+    label: "Animal Welfare",
+    icon: PawPrint,
+    badge: "New",
+  },
   { value: "Senior Care", label: "Senior Care", icon: Heart, badge: "New" },
-  { value: "Tech Literacy", label: "Tech Literacy", icon: Laptop, badge: "New" },
-]
+  {
+    value: "Tech Literacy",
+    label: "Tech Literacy",
+    icon: Laptop,
+    badge: "New",
+  },
+];
 
 // Quick-pick curated image presets
 const QUICK_PICK_IMAGES = [
@@ -96,7 +133,7 @@ const QUICK_PICK_IMAGES = [
     url: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80",
     description: "Youth literacy & books",
   },
-]
+];
 
 export default function CreateEventPage() {
   const [formData, setFormData] = useState({
@@ -106,50 +143,71 @@ export default function CreateEventPage() {
     location: "",
     imageUrl: "",
     description: "",
-    organizerEmail: "organizer@togetherly.com",
-  })
+    organizerEmail: "organizer@togetherly.com", //chk
+  });
 
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSuccess, setIsSuccess] = useState(false)
-  const [activeQuickPick, setActiveQuickPick] = useState<string | null>(null)
-  const [imageError, setImageError] = useState(false)
-
-  // Calculate today / tomorrow for the minimum date
-  const todayString = new Date().toISOString().split("T")[0]
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [activeQuickPick, setActiveQuickPick] = useState<string | null>(null);
+  const [imageError, setImageError] = useState(false);
 
   const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
     if (name === "imageUrl") {
-      setImageError(false)
-      setActiveQuickPick(null)
+      setImageError(false);
+      setActiveQuickPick(null);
     }
-  }
+  };
 
   const handleCategoryChange = (val: string | null) => {
     if (val) {
-      setFormData((prev) => ({ ...prev, category: val }))
+      setFormData((prev) => ({ ...prev, category: val }));
     }
-  }
+  };
 
   const handleQuickPick = (item: (typeof QUICK_PICK_IMAGES)[0]) => {
-    setFormData((prev) => ({ ...prev, imageUrl: item.url }))
-    setActiveQuickPick(item.name)
-    setImageError(false)
-  }
+    setFormData((prev) => ({ ...prev, imageUrl: item.url }));
+    setActiveQuickPick(item.name);
+    setImageError(false);
+  };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsSubmitting(true)
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
 
-    // Simulate server action
-    setTimeout(() => {
-      setIsSubmitting(false)
-      setIsSuccess(true)
-    }, 1000)
-  }
+    try {
+      const res = await fetch("http://localhost:5000/create", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await res.json();
+      console.log(data);
+
+      if (res.ok) {
+        setIsSuccess(true);
+      }
+
+      showSuccessToast(
+        "Event Published Successfully!", 
+        "Your initiative is now live. Volunteers can start joining soon."
+      );
+    } catch (error) {
+      console.error("Error submitting form:", error);
+      showErrorToast(
+        "Failed to publish event", 
+        "Something went wrong. Please check your connection and try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const handleReset = () => {
     setFormData({
@@ -160,11 +218,11 @@ export default function CreateEventPage() {
       imageUrl: "",
       description: "",
       organizerEmail: "organizer@togetherly.com",
-    })
-    setIsSuccess(false)
-    setActiveQuickPick(null)
-    setImageError(false)
-  }
+    });
+    setIsSuccess(false);
+    setActiveQuickPick(null);
+    setImageError(false);
+  };
 
   return (
     <main className="relative min-h-screen bg-background py-10 sm:py-16">
@@ -205,8 +263,8 @@ export default function CreateEventPage() {
                 Ready to Make an Impact!
               </h2>
               <p className="mx-auto mt-2 max-w-lg text-sm text-muted-foreground sm:text-base">
-                Your community drive has been successfully created. Neighbors and
-                volunteers can now discover and join your initiative.
+                Your community drive has been successfully created. Neighbors
+                and volunteers can now discover and join your initiative.
               </p>
             </div>
 
@@ -363,7 +421,7 @@ export default function CreateEventPage() {
                       </SelectTrigger>
                       <SelectContent className="border-border bg-popover shadow-lg">
                         {CATEGORIES.map((cat) => {
-                          const IconComp = cat.icon
+                          const IconComp = cat.icon;
                           return (
                             <SelectItem
                               key={cat.value}
@@ -380,7 +438,7 @@ export default function CreateEventPage() {
                                 )}
                               </div>
                             </SelectItem>
-                          )
+                          );
                         })}
                       </SelectContent>
                     </Select>
@@ -401,7 +459,25 @@ export default function CreateEventPage() {
                       name="date"
                       type="date"
                       required
-                      min={todayString}
+                      // using ref for date error in browser
+                      ref={(el) => {
+                        if (el) {
+                          const tomorrow = new Date();
+                          // tomorrow.setDate(tomorrow.getDate() + 1); // setting tomorrow date
+
+                          // creating local timezone format
+                          const year = tomorrow.getFullYear();
+                          const month = String(
+                            tomorrow.getMonth() + 1,
+                          ).padStart(2, "0");
+                          const day = String(tomorrow.getDate()).padStart(
+                            2,
+                            "0",
+                          );
+
+                          el.min = `${year}-${month}-${day}`;
+                        }
+                      }}
                       value={formData.date}
                       onChange={handleInputChange}
                       className="h-11 border-border/80 bg-background/50 text-base shadow-xs transition-colors focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand [color-scheme:light] dark:bg-input/20 dark:[color-scheme:dark] md:text-sm"
@@ -449,8 +525,8 @@ export default function CreateEventPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          setFormData((prev) => ({ ...prev, imageUrl: "" }))
-                          setActiveQuickPick(null)
+                          setFormData((prev) => ({ ...prev, imageUrl: "" }));
+                          setActiveQuickPick(null);
                         }}
                         className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive"
                       >
@@ -478,8 +554,8 @@ export default function CreateEventPage() {
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {QUICK_PICK_IMAGES.map((item) => {
-                        const Icon = item.icon
-                        const isSelected = activeQuickPick === item.name
+                        const Icon = item.icon;
+                        const isSelected = activeQuickPick === item.name;
                         return (
                           <button
                             key={item.name}
@@ -489,13 +565,13 @@ export default function CreateEventPage() {
                               "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all duration-150",
                               isSelected
                                 ? "border-brand bg-brand-soft text-brand font-semibold shadow-xs dark:bg-brand/20 dark:text-brand-foreground"
-                                : "border-border bg-card text-muted-foreground hover:border-brand/40 hover:bg-brand-soft/50 hover:text-foreground"
+                                : "border-border bg-card text-muted-foreground hover:border-brand/40 hover:bg-brand-soft/50 hover:text-foreground",
                             )}
                           >
                             <Icon className="size-3.5 text-brand" />
                             <span>{item.label}</span>
                           </button>
-                        )
+                        );
                       })}
                     </div>
                   </div>
@@ -531,7 +607,8 @@ export default function CreateEventPage() {
 
                   {imageError && (
                     <p className="text-xs text-destructive">
-                      Could not load the preview image from this URL. Please verify the link.
+                      Could not load the preview image from this URL. Please
+                      verify the link.
                     </p>
                   )}
                 </div>
@@ -563,7 +640,8 @@ export default function CreateEventPage() {
                     className="min-h-[120px] resize-y border-border/80 bg-background/50 text-base leading-relaxed shadow-xs transition-colors focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand dark:bg-input/20 md:text-sm"
                   />
                   <p className="text-xs text-muted-foreground">
-                    Tip: Mention gear required, meeting guidelines, schedule, and point of contact.
+                    Tip: Mention gear required, meeting guidelines, schedule,
+                    and point of contact.
                   </p>
                 </div>
 
@@ -594,7 +672,8 @@ export default function CreateEventPage() {
                     />
 
                     <p className="text-xs text-muted-foreground">
-                      This drive will be authenticated and attributed to your verified Togetherly organizer profile.
+                      This drive will be authenticated and attributed to your
+                      verified Togetherly organizer profile.
                     </p>
                   </div>
                 </div>
@@ -625,5 +704,5 @@ export default function CreateEventPage() {
         )}
       </div>
     </main>
-  )
+  );
 }
