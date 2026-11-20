@@ -16,32 +16,47 @@ const EVENT_CATEGORIES = [
   "Health Camp",
   "Food Drive",
   "Winter Relief",
-] as const;
+] as TEventCategory[];
 
-type FilterCategory = (typeof EVENT_CATEGORIES)[number] | TEventCategory;
+type FilterCategory = "All Events" | TEventCategory;
 
 interface EventsFilterProps {
-  events: IEventCard[]; 
+  events: IEventCard[];
 }
 
 export default function EventsFilter({ events }: EventsFilterProps) {
   const [selectedCategory, setSelectedCategory] =
     useState<FilterCategory>("All Events");
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredEvents =
-    selectedCategory === "All Events"
-      ? events
-      : events.filter((event) => event.category === selectedCategory);
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredEvents = events.filter((event) => {
+    const matchesCategory =
+      selectedCategory === "All Events" || event.category === selectedCategory;
+
+    const matchesSearch =
+      !normalizedQuery ||
+      event.title.toLowerCase().includes(normalizedQuery);
+
+    return matchesCategory && matchesSearch;
+  });
 
   return (
     <>
       <section className="w-full">
         <div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="font-semibold text-foreground">Explore by Interest</h2>
-            <span className="hidden text-sm text-muted-foreground sm:inline">
-              Find what inspires you →
-            </span>
+
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Find what inspires you →"
+              aria-label="Search events"
+              className="w-full rounded-full border border-border bg-background px-4 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none sm:w-64"
+            />
           </div>
 
           <div className="m-4 flex flex-wrap gap-2">
@@ -69,7 +84,13 @@ export default function EventsFilter({ events }: EventsFilterProps) {
       {!filteredEvents || filteredEvents.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-border p-12 text-center">
           <p className="text-muted-foreground">
-            No upcoming events found for &ldquo;{selectedCategory}&rdquo;.
+            {searchQuery.trim()
+              ? `No upcoming events found for "${searchQuery.trim()}"${
+                  selectedCategory !== "All Events"
+                    ? ` in "${selectedCategory}"`
+                    : ""
+                }.`
+              : `No upcoming events found for "${selectedCategory}".`}
           </p>
         </div>
       ) : (

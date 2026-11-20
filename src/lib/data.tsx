@@ -1,10 +1,12 @@
 import { IEventCard } from "@/types";
+import { cacheLife, cacheTag } from "next/cache";
 
-// Data fetching function with error handling and safe parsing
 export default async function getEvents(): Promise<IEventCard[]> {
-  const res = await fetch("http://localhost:5000/events", {
-    cache: "no-store",
-  });
+  "use cache";
+  cacheLife("minutes"); 
+  cacheTag("events");
+
+  const res = await fetch("http://localhost:5000/events");
 
   if (!res.ok) {
     throw new Error("Failed to load events");
