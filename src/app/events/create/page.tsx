@@ -44,8 +44,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner"
 import { showErrorToast, showSuccessToast } from "@/components/custom-toast";
+import EventCard from "@/components/events/EventCard";
+import { IEventCard, TEventCategory } from "@/types";
+import Image from "next/image";
 
 // Cause Category definitions
 const CATEGORIES = [
@@ -102,7 +104,7 @@ const QUICK_PICK_IMAGES = [
     name: "Winter",
     label: "Winter",
     icon: Snowflake,
-    url: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1200&q=80",
+    url: "https://www.globalgiving.org/pfil/61993/pict_large.jpg",
     description: "Winter clothes & blanket drive",
   },
   {
@@ -136,9 +138,9 @@ const QUICK_PICK_IMAGES = [
 ];
 
 export default function CreateEventPage() {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<IEventCard>({
     title: "",
-    category: "",
+    category: "Donation",
     date: "",
     location: "",
     imageUrl: "",
@@ -162,7 +164,7 @@ export default function CreateEventPage() {
     }
   };
 
-  const handleCategoryChange = (val: string | null) => {
+  const handleCategoryChange = (val: TEventCategory | null) => {
     if (val) {
       setFormData((prev) => ({ ...prev, category: val }));
     }
@@ -190,19 +192,19 @@ export default function CreateEventPage() {
       const data = await res.json();
       console.log(data);
 
-      if (res.ok) {
-        setIsSuccess(true);
+      if (!res.ok) {
+        throw new Error(data?.message || "Failed to create event");
       }
-
+      setIsSuccess(true);
       showSuccessToast(
-        "Event Published Successfully!", 
-        "Your initiative is now live. Volunteers can start joining soon."
+        "Event Published Successfully!",
+        "Your initiative is now live. Volunteers can start joining soon.",
       );
     } catch (error) {
       console.error("Error submitting form:", error);
       showErrorToast(
-        "Failed to publish event", 
-        "Something went wrong. Please check your connection and try again."
+        "Failed to publish event",
+        "Something went wrong. Please check your connection and try again.",
       );
     } finally {
       setIsSubmitting(false);
@@ -212,7 +214,7 @@ export default function CreateEventPage() {
   const handleReset = () => {
     setFormData({
       title: "",
-      category: "",
+      category: "Donation",
       date: "",
       location: "",
       imageUrl: "",
@@ -228,7 +230,7 @@ export default function CreateEventPage() {
     <main className="relative min-h-screen bg-background py-10 sm:py-16">
       {/* Decorative ambient background accents */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-96 overflow-hidden">
-        <div className="absolute left-1/2 -top-20 -translate-x-1/2 size-[650px] rounded-full bg-brand/5 blur-3xl" />
+        <div className="absolute left-1/2 -top-20 -translate-x-1/2 size-162.5 rounded-full bg-brand/5 blur-3xl" />
         <div className="absolute right-10 top-20 size-72 rounded-full bg-brand-accent/5 blur-2xl" />
       </div>
 
@@ -270,51 +272,7 @@ export default function CreateEventPage() {
 
             <CardContent className="space-y-6 p-6 sm:p-8">
               {/* Event card preview */}
-              <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-                {formData.imageUrl && !imageError && (
-                  <div className="relative aspect-video w-full overflow-hidden bg-muted">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={formData.imageUrl}
-                      alt={formData.title || "Initiative preview"}
-                      className="size-full object-cover"
-                    />
-                    {formData.category && (
-                      <span className="absolute top-3 left-3 rounded-md bg-brand px-2.5 py-1 text-xs font-bold tracking-wide text-brand-foreground shadow-sm">
-                        {formData.category}
-                      </span>
-                    )}
-                  </div>
-                )}
-                <div className="space-y-3 p-5 sm:p-6">
-                  <h3 className="text-xl font-bold text-foreground">
-                    {formData.title || "Untitled Initiative"}
-                  </h3>
-                  <div className="flex flex-wrap gap-4 text-xs font-medium text-muted-foreground sm:text-sm">
-                    {formData.date && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <CalendarDays className="size-4 text-brand" />
-                        {formData.date}
-                      </span>
-                    )}
-                    {formData.location && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <MapPin className="size-4 text-brand" />
-                        {formData.location}
-                      </span>
-                    )}
-                    <span className="inline-flex items-center gap-1.5">
-                      <Mail className="size-4 text-brand" />
-                      {formData.organizerEmail}
-                    </span>
-                  </div>
-                  {formData.description && (
-                    <p className="line-clamp-3 text-sm text-muted-foreground">
-                      {formData.description}
-                    </p>
-                  )}
-                </div>
-              </div>
+              <EventCard event={formData} />
 
               <div className="flex flex-col gap-3 sm:flex-row">
                 <Link href="/events" className="flex-1">
@@ -480,7 +438,7 @@ export default function CreateEventPage() {
                       }}
                       value={formData.date}
                       onChange={handleInputChange}
-                      className="h-11 border-border/80 bg-background/50 text-base shadow-xs transition-colors focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand [color-scheme:light] dark:bg-input/20 dark:[color-scheme:dark] md:text-sm"
+                      className="h-11 border-border/80 bg-background/50 text-base shadow-xs transition-colors focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand scheme-light dark:bg-input/20 dark:scheme-dark md:text-sm"
                     />
                     <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                       <Clock className="size-3 text-brand" />
@@ -589,9 +547,10 @@ export default function CreateEventPage() {
                         </span>
                       </div>
                       <div className="relative aspect-21/9 w-full overflow-hidden bg-muted">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                        <Image
                           src={formData.imageUrl}
+                          height={500}
+                          width={800}
                           alt="Cover Preview"
                           onError={() => setImageError(true)}
                           className="size-full object-cover transition-transform duration-300 hover:scale-105"
@@ -637,7 +596,7 @@ export default function CreateEventPage() {
                     value={formData.description}
                     onChange={handleInputChange}
                     placeholder="What is the purpose of this drive? What should volunteers bring or expect? Describe the impact..."
-                    className="min-h-[120px] resize-y border-border/80 bg-background/50 text-base leading-relaxed shadow-xs transition-colors focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand dark:bg-input/20 md:text-sm"
+                    className="min-h-30 resize-y border-border/80 bg-background/50 text-base leading-relaxed shadow-xs transition-colors focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand dark:bg-input/20 md:text-sm"
                   />
                   <p className="text-xs text-muted-foreground">
                     Tip: Mention gear required, meeting guidelines, schedule,
