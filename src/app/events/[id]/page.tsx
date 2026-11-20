@@ -25,9 +25,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
-import type { IEventCard } from "@/types";
+import { getEventById, type IEventDetails } from "@/lib/data";
 
-const EVENTS_API_URL = "http://localhost:5000";
 
 const VOLUNTEER_GUIDELINES = [
   "Please check in at least 15 minutes ahead of the event to ensure everything is ready before activities begin.",
@@ -37,20 +36,11 @@ const VOLUNTEER_GUIDELINES = [
   "Treat every participant with kindness, respect, and understanding, regardless of their background or circumstances.",
 ] as const;
 
-interface IEventDetails extends IEventCard {
-  time?: string;
-  status?: string;
-  organizerName?: string;
-}
 
-type EventFetchResult =
-  | { status: "success"; event: IEventDetails }
-  | { status: "not-found" }
-  | { status: "error" };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
+
+
+
 
 function parseEventDate(value?: string) {
   if (!value) return null;
@@ -110,29 +100,7 @@ function getEventStatus(event: IEventDetails) {
   return eventDay.getTime() < today.getTime() ? "Completed" : "Upcoming";
 }
 
-async function fetchEvent(id: string): Promise<EventFetchResult> {
-  try {
-    const res = await fetch(
-      `${EVENTS_API_URL}/event/${encodeURIComponent(id)}`,
-      { cache: "no-store" },
-    );
 
-    if (res.status === 404) return { status: "not-found" };
-    if (!res.ok) return { status: "error" };
-
-    const payload: unknown = await res.json();
-    const raw =
-      isRecord(payload) && "event" in payload ? payload.event : payload;
-
-    if (!isRecord(raw) || typeof raw.title !== "string") {
-      return { status: "not-found" };
-    }
-
-    return { status: "success", event: raw as unknown as IEventDetails };
-  } catch {
-    return { status: "error" };
-  }
-}
 
 function DetailItem({
   icon: Icon,
@@ -256,7 +224,7 @@ async function EventContent({
   params,
 }: Pick<PageProps<"/events/[id]">, "params">) {
   const { id } = await params;
-  const result = await fetchEvent(id);
+const result = await getEventById(id);
 
   if (result.status !== "success") {
     return <EventUnavailable status={result.status} />;
