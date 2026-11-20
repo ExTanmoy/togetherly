@@ -2,6 +2,7 @@ import { IEventCard } from "@/types";
 import { CalendarDays, Mail, MapPin, Pencil, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { Badge } from "../ui/badge";
 
 export type EventCardVariant = "default" | "joined" | "manage";
 
@@ -70,9 +71,9 @@ const EventCard = ({
 
           {variant === "joined" ? (
             <div className="space-y-1.5">
-              <p className="text-sm text-muted-foreground">
-                You have signed up as a confirmed volunteer for this initiative.
-              </p>
+              <Badge className="bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300">
+        Joined
+      </Badge>
               {joinedDate && (
                 <p className="text-xs font-semibold text-brand">
                   Joined {joinedDate}
