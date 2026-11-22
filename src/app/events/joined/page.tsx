@@ -13,6 +13,7 @@ interface IJoinedEventItem {
   joinedAt?: string;
 }
 
+
 async function getJoinedEvents(): Promise<IJoinedEventItem[]> {
 
   const allEvents = await getEvents();

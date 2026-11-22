@@ -18,6 +18,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+
+// All events
 export default async function getEvents(): Promise<IEventCard[]> {
   "use cache";
   cacheLife("minutes");
@@ -33,6 +35,7 @@ export default async function getEvents(): Promise<IEventCard[]> {
   return Array.isArray(data) ? data : (data.events ?? []);
 }
 
+// event by ID
 export async function getEventById(id: string): Promise<EventFetchResult> {
   try {
     const res = await fetch(

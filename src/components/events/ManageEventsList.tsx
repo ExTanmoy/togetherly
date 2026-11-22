@@ -27,6 +27,7 @@ import { IEventCard, TEventCategory } from "@/types";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { revalidateEventsCache } from "./actions/revalidateEventsCache";
 
 const EVENT_CATEGORIES: TEventCategory[] = [
   "Donation",
@@ -87,9 +88,9 @@ export default function ManageEventsList({
     setIsUpdating(true);
     try {
       const res = await fetch(
-        `http://localhost:5000/events/${editingEvent._id}`,
+        `http://localhost:5000/event/${editingEvent._id}`,
         {
-          method: "PATCH", 
+          method: "PATCH",
           headers: {
             "Content-Type": "application/json",
           },
@@ -108,6 +109,7 @@ export default function ManageEventsList({
         ),
       );
       setEditingEvent(null);
+      await revalidateEventsCache(editingEvent._id);
     } catch (error) {
       console.error("Error updating event:", error);
     } finally {
@@ -127,7 +129,7 @@ export default function ManageEventsList({
     setIsDeleting(true);
     try {
       const res = await fetch(
-        `http://localhost:5000/events/${deletingEvent._id}`,
+        `http://localhost:5000/event/${deletingEvent._id}`,
         {
           method: "DELETE",
         },
@@ -142,12 +144,26 @@ export default function ManageEventsList({
         prev.filter((item) => item._id !== deletingEvent._id),
       );
       setDeletingEvent(null);
+      await revalidateEventsCache(deletingEvent._id);
     } catch (error) {
       console.error("Error deleting event:", error);
     } finally {
       setIsDeleting(false);
     }
   };
+
+  // date format
+  const getLocalDateString = (offsetDays = 0) => {
+    const date = new Date();
+    date.setDate(date.getDate() + offsetDays);
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
+  const minDate = getLocalDateString(0);
 
   return (
     <>
@@ -230,11 +246,12 @@ export default function ManageEventsList({
                 <Label htmlFor="date">Date</Label>
                 <Input
                   id="date"
-                  value={formData.date}
+                  type="date"
+                  min={minDate}
+                  value={formData.date || ""}
                   onChange={(e) =>
-                    setFormData({ ...formData, date: e.target.value })
+                    setFormData((prev) => ({ ...prev, date: e.target.value }))
                   }
-                  placeholder="e.g. Fri, Nov 27, 2026"
                   required
                 />
               </div>
