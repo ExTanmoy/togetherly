@@ -1,18 +1,9 @@
 import { cacheLife, cacheTag } from "next/cache";
-import type { IEventCard } from "@/types";
+import type { EventFetchResult, IEventCard, IEventDetails } from "@/types";
 
 const EVENTS_API_URL = process.env.EVENTS_API_URL || "http://localhost:5000";
 
-export interface IEventDetails extends IEventCard {
-  time?: string;
-  status?: string;
-  organizerName?: string;
-}
 
-export type EventFetchResult =
-  | { status: "success"; event: IEventDetails }
-  | { status: "not-found" }
-  | { status: "error" };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;

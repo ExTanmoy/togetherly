@@ -72,13 +72,8 @@ const EventCard = ({
           {variant === "joined" ? (
             <div className="space-y-1.5">
               <Badge className="bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300">
-        Joined
-      </Badge>
-              {joinedDate && (
-                <p className="text-xs font-semibold text-brand">
-                  Joined {joinedDate}
-                </p>
-              )}
+                Joined {joinedDate}
+              </Badge>
             </div>
           ) : (
             event.description && (

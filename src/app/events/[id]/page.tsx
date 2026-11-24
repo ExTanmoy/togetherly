@@ -10,22 +10,19 @@ import {
   ChevronLeft,
   Clock,
   HandHeart,
-  Mail,
   MapPin,
   ServerCrash,
   ShieldCheck,
   Tag,
-  UserRound,
 } from "lucide-react";
 
-import EventJoinButton from "@/components/events/EventJoinButton";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
-import { getEventById, type IEventDetails } from "@/lib/data";
+import { getEventById } from "@/lib/data";
+import EventJoin from "@/components/events/EventJoin";
+import { IEventDetails } from "@/types";
 
 
 const VOLUNTEER_GUIDELINES = [
@@ -35,11 +32,6 @@ const VOLUNTEER_GUIDELINES = [
   "Follow the instructions of the event coordinators and cooperate with fellow volunteers throughout the activity.",
   "Treat every participant with kindness, respect, and understanding, regardless of their background or circumstances.",
 ] as const;
-
-
-
-
-
 
 
 function parseEventDate(value?: string) {
@@ -235,17 +227,6 @@ const result = await getEventById(id);
   const isUpcoming = status.toLowerCase() === "upcoming";
   const time = formatEventTime(event);
 
-  const organizerName = event.organizerName?.trim() || "Togetherly Admin";
-  const organizerEmail =
-    event.organizerEmail?.trim() || "organizer@togetherly.com";
-  const organizerInitials =
-    organizerName
-      .split(" ")
-      .filter(Boolean)
-      .map((part) => part.charAt(0))
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || "TA";
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -384,92 +365,7 @@ const result = await getEventById(id);
           </div>
 
           {/* Right Column: Sidebar */}
-          <aside className="lg:col-span-1">
-            <div className="space-y-5 lg:sticky lg:top-24">
-              {/* Organizer Card */}
-              <Card className="border-border/70 shadow-sm">
-                <CardHeader className="pb-0">
-                  <div className="flex items-center justify-between gap-3">
-                    <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-muted-foreground">
-                      <UserRound className="size-4 text-brand" />
-                      Organizer
-                    </h2>
-                    <Badge
-                      variant="outline"
-                      className="h-6 rounded-full border-brand/25 bg-brand-soft px-2.5 text-[11px] font-bold text-brand dark:border-brand/30 dark:bg-brand/15 dark:text-brand-accent"
-                    >
-                      Organizer
-                    </Badge>
-                  </div>
-                </CardHeader>
-
-                <CardContent className="pt-4">
-                  <div className="flex items-center gap-3">
-                    <Avatar
-                      size="lg"
-                      className="size-12 border border-brand/20"
-                    >
-                      <AvatarImage
-                        src="/images/icon-profile.svg"
-                        alt={organizerName}
-                      />
-                      <AvatarFallback className="bg-brand-soft text-sm font-bold text-brand dark:bg-brand/15 dark:text-brand-accent">
-                        {organizerInitials}
-                      </AvatarFallback>
-                    </Avatar>
-
-                    <div className="min-w-0">
-                      <p className="truncate font-bold text-foreground">
-                        {organizerName}
-                      </p>
-                      <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                        <ShieldCheck className="size-3.5 shrink-0 text-brand" />
-                        Verified community host
-                      </p>
-                    </div>
-                  </div>
-
-                  <Separator className="my-4 bg-border/70" />
-
-                  <a
-                    href={`mailto:${organizerEmail}`}
-                    className="group flex min-w-0 items-center gap-2.5 rounded-xl border border-border/60 bg-muted/30 px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:border-brand/25 hover:bg-brand-soft/50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 dark:hover:bg-brand/10 dark:hover:text-brand-accent"
-                  >
-                    <Mail className="size-4 shrink-0 text-brand" />
-                    <span className="truncate">{organizerEmail}</span>
-                  </a>
-                </CardContent>
-              </Card>
-
-              {/* Action Card */}
-              <Card className="overflow-hidden border-brand/20 bg-linear-to-br from-brand-soft/80 via-card to-card shadow-sm dark:border-brand/25 dark:from-brand/10 dark:via-card dark:to-card">
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand text-brand-foreground shadow-sm shadow-brand/20">
-                      <HandHeart className="size-5" />
-                    </span>
-                    <div>
-                      <h2 className="text-lg font-bold leading-tight text-foreground">
-                        Join this initiative
-                      </h2>
-                      <p className="text-xs text-muted-foreground">
-                        Volunteers are welcome
-                      </p>
-                    </div>
-                  </div>
-
-                  <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                    Spend a few meaningful hours with your community and help
-                    make this event a success.
-                  </p>
-
-                  <Separator className="my-5 bg-border/70" />
-
-                  <EventJoinButton />
-                </CardContent>
-              </Card>
-            </div>
-          </aside>
+          <EventJoin event = {event}/>
         </div>
       </article>
     </div>

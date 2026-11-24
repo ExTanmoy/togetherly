@@ -1,34 +1,72 @@
 import EventCard from "@/components/events/EventCard";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import getEvents from "@/lib/data";
-import { IEventCard } from "@/types";
+import { auth } from "@/lib/auth";
+import { TEventCategory } from "@/types";
 import { cn } from "cn";
 import { CheckCircle2, Compass } from "lucide-react";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 
-interface IJoinedEventItem {
-  event: IEventCard;
-  joinedAt?: string;
+interface IJoinedEvent {
+  _id?: string;
+  userName: string;
+  email: string;
+  userJoinDate: string;
+  eventId: string,
+  title: string;
+  category: TEventCategory;
+  date: string;
+  location: string;
+  imageUrl: string;
+  organizerEmail: string;
 }
 
+async function getJoinedEvents(): Promise<IJoinedEvent[]> {
 
-async function getJoinedEvents(): Promise<IJoinedEventItem[]> {
+  const session = await auth.api.getSession({
+    headers: await headers(), // you need to pass the headers object.
+  });
+  const user = session?.user;
 
-  const allEvents = await getEvents();
+  if (!user?.email) {
+    return [];
+  }
 
+  const res = await fetch(`http://localhost:5000/joined/${user?.email}`,
+    {cache: "no-store"},
+  );
+  if (!res.ok){
+    return [];
+  }
+  const joinedEvents = await res.json();
+  console.log(joinedEvents);
 
-  return (allEvents ?? []).map((event) => ({
-    event,
-    joinedAt: "Fri, Nov 20, 2026",
-  }));
+  return (joinedEvents ?? []) as IJoinedEvent[];
 }
 
 const JoinedEventsList = async () => {
-  const joinedItems = await getJoinedEvents();
+  const joinedEvents = await getJoinedEvents();
 
-  if (!joinedItems || joinedItems.length === 0) {
+  // Format joined date
+const formatJoinedDate = (dateString?: string): string => {
+  if (!dateString) return "";
+
+  const parsedDate = new Date(dateString);
+  if (Number.isNaN(parsedDate.getTime())) {
+    return dateString;
+  }
+
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(parsedDate);
+}
+
+  if (!joinedEvents || joinedEvents.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-border p-12 text-center">
         <p className="text-muted-foreground">
@@ -52,12 +90,12 @@ const JoinedEventsList = async () => {
 
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {joinedItems.map(({ event, joinedAt }, index) => (
+      {joinedEvents.map((joinedEvent, index) => (
         <EventCard
-          key={event._id ?? `${event.title}-${index}`}
-          event={event}
+          key={joinedEvent._id ?? `${joinedEvent.title}-${index}`}
+          event={joinedEvent}
           variant="joined"
-          joinedDate={joinedAt}
+          joinedDate={formatJoinedDate(joinedEvent.userJoinDate)}
         />
       ))}
     </div>

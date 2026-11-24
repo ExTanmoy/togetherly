@@ -27,6 +27,17 @@ export interface IEventCard {
   date: string;
   location: string;
   imageUrl: string;
-  description: string;
+  description?: string;
   organizerEmail: string;
 }
+
+export interface IEventDetails extends IEventCard {
+  time?: string;
+  status?: string;
+  organizerName?: string;
+}
+
+export type EventFetchResult =
+  | { status: "success"; event: IEventDetails }
+  | { status: "not-found" }
+  | { status: "error" };

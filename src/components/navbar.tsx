@@ -4,9 +4,10 @@ import { ThemeToggle } from "./theme-toggle";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Menu,  X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { authClient } from "@/lib/auth.client";
 
 const navLinks = [
   { label: "Home", href: "/", isActive: true },
@@ -16,12 +17,14 @@ const navLinks = [
   { label: "Joined Events", href: "/events/joined" },
 ];
 
-// Mock auth state until the backend is connected.
-const isLoggedIn = false;
 
 function Logo() {
   return (
-    <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Togetherly home">
+    <Link
+      href="/"
+      className="flex shrink-0 items-center gap-2.5"
+      aria-label="Togetherly home"
+    >
       <Image
         src="/images/togetherly-symbol.svg"
         alt=""
@@ -52,7 +55,12 @@ function LoginLink() {
   );
 }
 
-function UserMenu() {
+interface UserMenuProps {
+  userName?: string | null;
+  userEmail?: string | null;
+  userImage?: string | null;
+}
+function UserMenu({ userName, userEmail, userImage }: UserMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -69,6 +77,12 @@ function UserMenu() {
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [isOpen]);
 
+  // Logout Handler
+  const handleLogout = async () => {
+    setIsOpen(false);
+    await authClient.signOut();
+  };
+
   return (
     <div ref={menuRef} className="relative">
       <button
@@ -80,12 +94,12 @@ function UserMenu() {
         className="flex items-center gap-1.5 rounded-full border border-border bg-background py-1 pl-1 pr-2.5 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
       >
         <Image
-          src="/images/icon-profile.svg"
+          src={userImage || "/images/icon-profile.svg"}
           alt="Your profile"
-          width={32}
-          height={32}
+          width={10}
+          height={10}
           unoptimized
-          className="size-8 rounded-full"
+          className="size-8 rounded-full object-cover"
         />
         <ChevronDown
           className={cn(
@@ -100,13 +114,26 @@ function UserMenu() {
           role="menu"
           className="absolute right-0 top-full z-50 mt-2 w-48 overflow-hidden rounded-xl border border-border bg-popover p-1.5 shadow-lg"
         >
+          <div className="block rounded-lg px-3 py-2 text-sm text-popover-foreground bg-green-100 mb-1">
+            <p>{userName}</p>
+          <p>{userEmail}</p>
+          </div>
+          <hr />
           <Link
             role="menuitem"
-            href="/profile"
+            href="/create"
             onClick={() => setIsOpen(false)}
             className="block rounded-lg px-3 py-2 text-sm text-popover-foreground hover:bg-muted"
           >
-            Profile
+            Create Event
+          </Link>
+          <Link
+            role="menuitem"
+            href="/events/manage"
+            onClick={() => setIsOpen(false)}
+            className="block rounded-lg px-3 py-2 text-sm text-popover-foreground hover:bg-muted"
+          >
+            Manage Events
           </Link>
           <Link
             role="menuitem"
@@ -116,10 +143,11 @@ function UserMenu() {
           >
             Joined Events
           </Link>
+
           <button
             type="button"
             role="menuitem"
-            onClick={() => setIsOpen(false)}
+            onClick={handleLogout}
             className="mt-1 block w-full rounded-lg px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10"
           >
             Logout
@@ -131,8 +159,18 @@ function UserMenu() {
 }
 
 function AuthControls() {
-  return isLoggedIn ? <UserMenu /> : <LoginLink />;
+  const {
+    data: session,
+    isPending, //loading state
+  } = authClient.useSession();
+
+  // while checking the session a placeholder showing in a loading state .
+  if (isPending) {
+    return <div className="h-10 w-20 animate-pulse rounded-full bg-muted" />;
+  }
+  return session ? <UserMenu userName={session.user?.name} userEmail={session.user?.email} userImage={session.user?.image} /> : <LoginLink />;
 }
+
 
 export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -167,13 +205,19 @@ export function Navbar() {
           </div>
           <button
             type="button"
-            aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={
+              isMenuOpen ? "Close navigation menu" : "Open navigation menu"
+            }
             aria-expanded={isMenuOpen}
             aria-controls="mobile-navigation"
             onClick={() => setIsMenuOpen((open) => !open)}
             className="inline-flex size-9 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 lg:hidden"
           >
-            {isMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+            {isMenuOpen ? (
+              <X className="size-5" />
+            ) : (
+              <Menu className="size-5" />
+            )}
           </button>
         </div>
       </div>
