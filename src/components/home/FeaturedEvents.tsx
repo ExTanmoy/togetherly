@@ -1,12 +1,50 @@
 import getEvents from "@/lib/data";
 import { HeartHandshake } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 import EventCard from "../events/EventCard";
 
-const FeaturedEvents = async () => {
+// async component for data fetching
+const FeaturedEventsGrid = async () => {
   const events = await getEvents();
   const featuredEvents = events?.slice(5, 11) ?? [];
 
+  if (featuredEvents.length === 0) {
+    return (
+      <div className="mt-8 rounded-2xl border border-dashed border-border p-12 text-center">
+        <p className="text-muted-foreground">No upcoming events found.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {featuredEvents.map((event, index) => (
+        <EventCard
+          key={event._id ?? `${event.title}-${index}`}
+          event={event}
+        />
+      ))}
+    </div>
+  );
+};
+
+// skeleton fallback
+const FeaturedEventsSkeleton = () => {
+  return (
+    <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: 6 }).map((_, idx) => (
+        <div
+          key={idx}
+          className="h-80 animate-pulse rounded-2xl border border-border bg-muted/40"
+        />
+      ))}
+    </div>
+  );
+};
+
+// main component
+const FeaturedEvents = () => {
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
       {/* Section Header */}
@@ -39,21 +77,10 @@ const FeaturedEvents = async () => {
         </div>
       </div>
 
-      {/* Events Grid (Max 6 Cards) */}
-      {featuredEvents.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-border p-12 text-center">
-          <p className="text-muted-foreground">No upcoming events found.</p>
-        </div>
-      ) : (
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredEvents.map((event, index) => (
-            <EventCard
-              key={event._id ?? `${event.title}-${index}`}
-              event={event}
-            />
-          ))}
-        </div>
-      )}
+      {/* Wrapping data fetching component by suspense*/}
+      <Suspense fallback={<FeaturedEventsSkeleton />}>
+        <FeaturedEventsGrid />
+      </Suspense>
     </section>
   );
 };

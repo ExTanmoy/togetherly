@@ -3,20 +3,101 @@ import { ThemeToggle } from "./theme-toggle";
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react"; 
 import { ChevronDown, Menu, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { authClient } from "@/lib/auth.client";
 
 const navLinks = [
-  { label: "Home", href: "/", isActive: true },
+  { label: "Home", href: "/" },
   { label: "Upcoming Events", href: "/events" },
   { label: "Create Event", href: "/events/create" },
   { label: "Manage Events", href: "/events/manage" },
   { label: "Joined Events", href: "/events/joined" },
 ];
 
+function isNavLinkActive(pathname: string, href: string): boolean {
+  if (href === "/") {
+    return pathname === "/";
+  }
+  return pathname === href;
+}
+
+
+function NavLinkItems({
+  variant,
+  onNavigate,
+}: {
+  variant: "desktop" | "mobile";
+  onNavigate?: () => void;
+}) {
+  const pathname = usePathname();
+
+  return (
+    <>
+      {navLinks.map((link) => {
+        const isActive = isNavLinkActive(pathname, link.href);
+
+        if (variant === "mobile") {
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={isActive ? "page" : undefined}
+              onClick={onNavigate}
+              className={cn(
+                "rounded-xl px-4 py-2.5 text-sm transition-colors",
+                isActive
+                  ? "bg-brand-soft font-semibold text-brand"
+                  : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              {link.label}
+            </Link>
+          );
+        }
+
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+              "rounded-full px-4 py-2 text-sm transition-colors",
+              isActive
+                ? "bg-brand-soft font-semibold text-brand"
+                : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+          >
+            {link.label}
+          </Link>
+        );
+      })}
+    </>
+  );
+}
+
+function NavLinkFallback({ variant }: { variant: "desktop" | "mobile" }) {
+  return (
+    <>
+      {navLinks.map((link) => (
+        <Link
+          key={link.href}
+          href={link.href}
+          className={cn(
+            variant === "mobile"
+              ? "rounded-xl px-4 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              : "rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+          )}
+        >
+          {link.label}
+        </Link>
+      ))}
+    </>
+  );
+}
 
 function Logo() {
   return (
@@ -60,6 +141,7 @@ interface UserMenuProps {
   userEmail?: string | null;
   userImage?: string | null;
 }
+
 function UserMenu({ userName, userEmail, userImage }: UserMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -114,14 +196,14 @@ function UserMenu({ userName, userEmail, userImage }: UserMenuProps) {
           role="menu"
           className="absolute right-0 top-full z-50 mt-2 w-48 overflow-hidden rounded-xl border border-border bg-popover p-1.5 shadow-lg"
         >
-          <div className="block rounded-lg px-3 py-2 text-sm text-popover-foreground bg-green-100 mb-1">
+          <div className="mb-1 block rounded-lg bg-green-100 px-3 py-2 text-sm text-popover-foreground">
             <p>{userName}</p>
-          <p>{userEmail}</p>
+            <p>{userEmail}</p>
           </div>
           <hr />
           <Link
             role="menuitem"
-            href="/create"
+            href="/events/create"
             onClick={() => setIsOpen(false)}
             className="block rounded-lg px-3 py-2 text-sm text-popover-foreground hover:bg-muted"
           >
@@ -168,9 +250,16 @@ function AuthControls() {
   if (isPending) {
     return <div className="h-10 w-20 animate-pulse rounded-full bg-muted" />;
   }
-  return session ? <UserMenu userName={session.user?.name} userEmail={session.user?.email} userImage={session.user?.image} /> : <LoginLink />;
+  return session ? (
+    <UserMenu
+      userName={session.user?.name}
+      userEmail={session.user?.email}
+      userImage={session.user?.image}
+    />
+  ) : (
+    <LoginLink />
+  );
 }
-
 
 export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -181,21 +270,9 @@ export function Navbar() {
         <Logo />
 
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={link.isActive ? "page" : undefined}
-              className={cn(
-                "rounded-full px-4 py-2 text-sm transition-colors",
-                link.isActive
-                  ? "bg-brand-soft font-semibold text-brand"
-                  : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
-              )}
-            >
-              {link.label}
-            </Link>
-          ))}
+          <Suspense fallback={<NavLinkFallback variant="desktop" />}>
+            <NavLinkItems variant="desktop" />
+          </Suspense>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -230,22 +307,12 @@ export function Navbar() {
         >
           <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
             <div className="flex flex-col gap-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={link.isActive ? "page" : undefined}
-                  onClick={() => setIsMenuOpen(false)}
-                  className={cn(
-                    "rounded-xl px-4 py-2.5 text-sm transition-colors",
-                    link.isActive
-                      ? "bg-brand-soft font-semibold text-brand"
-                      : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
-                >
-                  {link.label}
-                </Link>
-              ))}
+              <Suspense fallback={<NavLinkFallback variant="mobile" />}>
+                <NavLinkItems
+                  variant="mobile"
+                  onNavigate={() => setIsMenuOpen(false)}
+                />
+              </Suspense>
             </div>
 
             <div className="mt-3 border-t border-border/70 pt-3 sm:hidden">
