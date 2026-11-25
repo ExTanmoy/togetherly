@@ -19,8 +19,8 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
   } = authClient.useSession();
   const user = session?.user;
   const organizerName = event.organizerName?.trim() || "Togetherly Admin";
-  const organizerEmail =
-    event.organizerEmail?.trim() || "organizer@togetherly.com";
+  const organizerEmail = event.organizerEmail?.trim() || "organizer@togetherly.com";
+    
   const organizerInitials =
     organizerName
       .split(" ")
@@ -31,10 +31,12 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
       .toUpperCase() || "TA";
 
   const [isJoined, setIsJoined] = useState(false);
+  const [joinedDocId, setJoinedDocId] = useState<string | null>(null); // joined-user document_id
   // Added state to block double-clicks on submit and handle error messages.
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(true);
+
   useEffect(() => {
     const checkJoinedStatus = async () => {
       if (!user?.email || !event?._id) {
@@ -43,12 +45,30 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
       }
 
       try {
-        const res = await fetch(
+        const checkRes = await fetch(
           `http://localhost:5000/joined/check?eventId=${event._id}&email=${encodeURIComponent(user.email)}`,
         );
-        if (res.ok) {
-          const data = await res.json();
-          setIsJoined(data.joined);
+        if (checkRes.ok) {
+          const checkData = await checkRes.json();
+          setIsJoined(Boolean(checkData.joined));
+
+          // "If the user has already joined, the _id of the joined-user document is retrieved and stored in the state for deletion."
+
+          if (checkData.joined) {
+            const listRes = await fetch(
+              `http://localhost:5000/joined/${encodeURIComponent(user.email)}`,
+            );
+            if (listRes.ok) {
+              const joinedList = await listRes.json();
+              const matchedDoc = Array.isArray(joinedList)
+                ? joinedList.find((item) => item.eventId === event._id)
+                : null;
+
+              if (matchedDoc?._id) {
+                setJoinedDocId(matchedDoc._id);
+              }
+            }
+          }
         }
       } catch (error) {
         console.error("Failed to check join status:", error);
@@ -56,7 +76,6 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
         setIsChecking(false);
       }
     };
-
     checkJoinedStatus();
   }, [user?.email, event?._id]);
 
@@ -112,6 +131,12 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
 
       // If save successfully, isJoined is set to true.
       setIsJoined(true);
+
+      // After rejoining, the insertedId returned by MongoDB is stored in the joinedDocId state (allowing immediate unjoining without a page refresh).
+      if (joinedDatabase?.insertedId) {
+        setJoinedDocId(joinedDatabase.insertedId);
+      }
+
       return true;
     } catch (error) {
       console.error("Failed to join event:", error);
@@ -119,6 +144,62 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
       return false;
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleUnjoin = async () => {
+    setErrorMessage(null);
+
+    if (!user?.email || !event?._id) {
+      setErrorMessage("Please sign in first to unjoin this event.");
+      return;
+    }
+
+    if (!isJoined || isSubmitting) {
+      return;
+    }
+
+    // Verifying whether joinedDocId is found before sending the delete request.
+    if (!joinedDocId) {
+      setErrorMessage("Joined record ID not found. Please refresh and try again.");
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+
+      const res = await fetch(`http://localhost:5000/joined/${joinedDocId}`, {
+        method: "DELETE",
+      });
+
+      if (!res.ok) {
+        const errorText = await res.text();
+        console.error("Unjoin server error:", res.status, errorText);
+        setErrorMessage("Could not unjoin event. Please try again.");
+        return;
+      }
+
+      const data = await res.json();
+      console.log("Unjoined data:", data);
+
+      // After a successful unjoin, set isJoined to false & set joinedDocId to null to show 'Join Event' again.
+      setIsJoined(false);
+      setJoinedDocId(null);
+    } catch (error) {
+      console.error("Failed to unjoin event:", error);
+      setErrorMessage("Network or server error occurred while unjoining.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // join / unjoin toggle
+  const handleToggleJoin = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    if (isJoined) {
+      await handleUnjoin();
+    } else {
+      await handleJoined(e);
     }
   };
 
@@ -207,10 +288,10 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
               <div className="space-y-3">
                 <Button
                   type="button"
-                  // Button disabled while loading, submitting, or already joined.
-                  disabled={isPending || isChecking || isSubmitting || isJoined}
+                  // Button disabled while loading, submitting.
+                  disabled={isPending || isChecking || isSubmitting}
                   variant={isJoined ? "outline" : "default"}
-                  onClick={handleJoined}
+                  onClick={handleToggleJoin}
                   aria-pressed={isJoined}
                   className={cn(
                     "h-12 w-full rounded-xl text-base font-bold shadow-sm transition-all duration-200",
@@ -224,7 +305,7 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
                   ) : isJoined ? (
                     <>
                       <Check className="size-5" />
-                      Joined
+                      {isSubmitting ? "Unjoining..." : "Joined"}
                     </>
                   ) : (
                     <>

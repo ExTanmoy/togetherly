@@ -23,6 +23,23 @@ interface IJoinedEvent {
   organizerEmail: string;
 }
 
+  // Format joined date
+const formatJoinedDate = (dateString?: string): string => {
+  if (!dateString) return "";
+
+  const parsedDate = new Date(dateString);
+  if (Number.isNaN(parsedDate.getTime())) {
+    return dateString;
+  }
+
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(parsedDate);
+}
+
 async function getJoinedEvents(): Promise<IJoinedEvent[]> {
 
   const session = await auth.api.getSession({
@@ -49,22 +66,7 @@ async function getJoinedEvents(): Promise<IJoinedEvent[]> {
 const JoinedEventsList = async () => {
   const joinedEvents = await getJoinedEvents();
 
-  // Format joined date
-const formatJoinedDate = (dateString?: string): string => {
-  if (!dateString) return "";
 
-  const parsedDate = new Date(dateString);
-  if (Number.isNaN(parsedDate.getTime())) {
-    return dateString;
-  }
-
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(parsedDate);
-}
 
   if (!joinedEvents || joinedEvents.length === 0) {
     return (

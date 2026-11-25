@@ -21,7 +21,7 @@ const EventCard = ({
   onEdit,
   onDelete,
 }: IEventCardProps) => {
-  const eventHref = `/events/${event._id ?? ""}`;
+  const eventHref = `/events/${event.eventId ?? ""}`;
 
   return (
     <div className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">

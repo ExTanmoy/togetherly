@@ -22,13 +22,14 @@ export type TEventCategory =
   
 export interface IEventCard {
   _id?: string;
+  eventId?: string;
   title: string;
   category: TEventCategory;
   date: string;
   location: string;
-  imageUrl: string;
+  imageUrl?: string;
   description?: string;
-  organizerEmail: string;
+  organizerEmail?: string;
 }
 
 export interface IEventDetails extends IEventCard {
