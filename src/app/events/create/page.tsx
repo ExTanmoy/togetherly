@@ -48,6 +48,7 @@ import { showErrorToast, showSuccessToast } from "@/components/custom-toast";
 import EventCard from "@/components/events/EventCard";
 import { IEventCard, TEventCategory } from "@/types";
 import Image from "next/image";
+import { authClient } from "@/lib/auth.client";
 
 // Cause Category definitions
 const CATEGORIES = [
@@ -138,6 +139,13 @@ const QUICK_PICK_IMAGES = [
 ];
 
 export default function CreateEventPage() {
+  const {
+      data: session,
+      isPending, //loading state
+    } = authClient.useSession();
+
+  const userEmail = session?.user?.email ?? "";
+
   const [formData, setFormData] = useState<IEventCard>({
     title: "",
     category: "Donation",
@@ -145,9 +153,10 @@ export default function CreateEventPage() {
     location: "",
     imageUrl: "",
     description: "",
-    organizerEmail: "organizer@togetherly.com", //chk
+    organizerEmail: "", //chk
   });
 
+  const resolvedOrganizerEmail = formData.organizerEmail || userEmail;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [activeQuickPick, setActiveQuickPick] = useState<string | null>(null);
@@ -180,17 +189,21 @@ export default function CreateEventPage() {
     e.preventDefault();
     setIsSubmitting(true);
 
+    const payload: IEventCard = {
+  ...formData,
+  organizerEmail: resolvedOrganizerEmail,
+};
+
     try {
       const res = await fetch("http://localhost:5000/create", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
-      console.log(data);
 
       if (!res.ok) {
         throw new Error(data?.message || "Failed to create event");
@@ -219,7 +232,7 @@ export default function CreateEventPage() {
       location: "",
       imageUrl: "",
       description: "",
-      organizerEmail: "organizer@togetherly.com",
+      organizerEmail: userEmail,
     });
     setIsSuccess(false);
     setActiveQuickPick(null);
@@ -272,7 +285,7 @@ export default function CreateEventPage() {
 
             <CardContent className="space-y-6 p-6 sm:p-8">
               {/* Event card preview */}
-              <EventCard event={formData} />
+              <EventCard event={{ ...formData, organizerEmail: resolvedOrganizerEmail }} />
 
               <div className="flex flex-col gap-3 sm:flex-row">
                 <Link href="/events" className="flex-1">
@@ -584,7 +597,7 @@ export default function CreateEventPage() {
                       <span className="text-destructive">*</span>
                     </Label>
                     <span className="text-xs text-muted-foreground">
-                      {formData.description.length} characters
+                      {(formData.description ?? "").length} characters
                     </span>
                   </div>
 
@@ -626,7 +639,7 @@ export default function CreateEventPage() {
                       name="organizerEmail"
                       disabled
                       readOnly
-                      value={formData.organizerEmail}
+                      value={isPending ? "Loading email..." : resolvedOrganizerEmail}
                       className="h-10 cursor-not-allowed border-dashed border-border bg-muted/60 text-muted-foreground select-none"
                     />
 

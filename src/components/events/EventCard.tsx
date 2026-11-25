@@ -21,8 +21,13 @@ const EventCard = ({
   onEdit,
   onDelete,
 }: IEventCardProps) => {
-  const eventHref = `/events/${event.eventId ?? ""}`;
+  const joinedEventId = (event as IEventCard & { eventId?: string }).eventId;
+  const resolvedEventId =
+    variant === "joined"
+      ? (joinedEventId ?? event._id ?? "")
+      : (event._id ?? joinedEventId ?? "");
 
+const eventHref = resolvedEventId ? `/events/${resolvedEventId}` : "/events";
   return (
     <div className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       {event.imageUrl && (

@@ -22,7 +22,6 @@ export type TEventCategory =
   
 export interface IEventCard {
   _id?: string;
-  eventId?: string;
   title: string;
   category: TEventCategory;
   date: string;
@@ -30,6 +29,7 @@ export interface IEventCard {
   imageUrl?: string;
   description?: string;
   organizerEmail?: string;
+  organizerName?: string;
 }
 
 export interface IEventDetails extends IEventCard {

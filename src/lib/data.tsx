@@ -13,7 +13,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 // All events
 export default async function getEvents(): Promise<IEventCard[]> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("seconds");
   cacheTag("events");
 
   const res = await fetch(`${EVENTS_API_URL}/events`);

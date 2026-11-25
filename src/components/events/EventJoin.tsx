@@ -13,14 +13,26 @@ import { authClient } from "@/lib/auth.client";
 import { useEffect, useState } from "react";
 
 const EventJoin = ({ event }: { event: IEventDetails }) => {
-  const {
-    data: session,
-    isPending, //loading state
-  } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
-  const organizerName = event.organizerName?.trim() || "Togetherly Admin";
-  const organizerEmail = event.organizerEmail?.trim() || "organizer@togetherly.com";
-    
+
+  const getOrganizerName = (): string => {
+    const savedName = event.organizerName?.trim();
+    if (savedName) return savedName;
+
+    const email = event.organizerEmail?.trim();
+    if (email) {
+      const localPart = email.split("@")[0];
+      if (localPart) {
+        return localPart.charAt(0).toUpperCase() + localPart.slice(1);
+      }
+    }
+    return "Togetherly Admin";
+  };
+
+  const organizerName = getOrganizerName();
+  const organizerEmail = event.organizerEmail?.trim() || null;
+
   const organizerInitials =
     organizerName
       .split(" ")
@@ -85,7 +97,7 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
 
     if (!user?.email) {
       console.log("Please sign in first");
-      setErrorMessage("Please sign in first to join this event.");
+      setErrorMessage("Please log in first to join this event.");
       return false;
     }
 
@@ -161,7 +173,9 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
 
     // Verifying whether joinedDocId is found before sending the delete request.
     if (!joinedDocId) {
-      setErrorMessage("Joined record ID not found. Please refresh and try again.");
+      setErrorMessage(
+        "Joined record ID not found. Please refresh and try again.",
+      );
       return;
     }
 
@@ -249,13 +263,20 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
 
               <Separator className="my-4 bg-border/70" />
 
-              <a
-                href={`mailto:${organizerEmail}`}
-                className="group flex min-w-0 items-center gap-2.5 rounded-xl border border-border/60 bg-muted/30 px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:border-brand/25 hover:bg-brand-soft/50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 dark:hover:bg-brand/10 dark:hover:text-brand-accent"
-              >
-                <Mail className="size-4 shrink-0 text-brand" />
-                <span className="truncate">{organizerEmail}</span>
-              </a>
+              {organizerEmail ? (
+                <a
+                  href={`mailto:${organizerEmail}`}
+                  className="group flex min-w-0 items-center gap-2.5 rounded-xl border border-border/60 bg-muted/30 px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:border-brand/25 hover:bg-brand-soft/50 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 dark:hover:bg-brand/10 dark:hover:text-brand-accent"
+                >
+                  <Mail className="size-4 shrink-0 text-brand" />
+                  <span className="truncate">{organizerEmail}</span>
+                </a>
+              ) : (
+                <p className="flex items-center gap-2.5 rounded-xl border border-border/60 bg-muted/30 px-3 py-2.5 text-sm text-muted-foreground">
+                  <Mail className="size-4 shrink-0 text-muted-foreground/60" />
+                  <span>Contact information not available</span>
+                </p>
+              )}
             </CardContent>
           </Card>
 

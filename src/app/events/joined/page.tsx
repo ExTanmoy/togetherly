@@ -3,7 +3,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { auth } from "@/lib/auth";
 import { TEventCategory } from "@/types";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { CheckCircle2, Compass } from "lucide-react";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -58,7 +58,6 @@ async function getJoinedEvents(): Promise<IJoinedEvent[]> {
     return [];
   }
   const joinedEvents = await res.json();
-  console.log(joinedEvents);
 
   return (joinedEvents ?? []) as IJoinedEvent[];
 }

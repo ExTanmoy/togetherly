@@ -1,18 +1,21 @@
 import ManageEventsList from "@/components/events/ManageEventsList";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { getServerSession } from "@/lib/auth.server";
 import getEvents from "@/lib/data";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import { FolderKanban, Plus } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
 const MyEventsLoader = async () => {
+  const session = await getServerSession();
+  const userEmail = session?.user?.email;
+
   const allEvents = await getEvents();
-
-
-
-  const myEvents = allEvents ?? [];
+  const myEvents = userEmail
+    ? allEvents.filter((event) => event.organizerEmail === userEmail)
+    : [];
 
   return <ManageEventsList initialEvents={myEvents} />;
 };
@@ -75,7 +78,9 @@ const ManageEventPage = () => {
 
       {/* Manageable Events List */}
       <Suspense
-        fallback={<p className="text-muted-foreground">Loading your events...</p>}
+        fallback={
+          <p className="text-muted-foreground">Loading your events...</p>
+        }
       >
         <MyEventsLoader />
       </Suspense>
