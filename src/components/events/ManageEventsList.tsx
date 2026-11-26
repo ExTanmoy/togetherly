@@ -28,6 +28,7 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { revalidateEventsCache } from "./actions/revalidateEventsCache";
+import { getTokenFromClient } from "@/lib/getTokenFromClient";
 
 const EVENT_CATEGORIES: TEventCategory[] = [
   "Donation",
@@ -87,12 +88,14 @@ export default function ManageEventsList({
 
     setIsUpdating(true);
     try {
+      const token = await getTokenFromClient();
       const res = await fetch(
         `http://localhost:5000/event/${editingEvent._id}`,
         {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
           },
           body: JSON.stringify(formData),
         },
@@ -128,12 +131,15 @@ export default function ManageEventsList({
 
     setIsDeleting(true);
     try {
+      const token = await getTokenFromClient();
       const res = await fetch(
-        `http://localhost:5000/event/${deletingEvent._id}`,
+        `http://localhost:5000/event/${deletingEvent._id}`, 
         {
           method: "DELETE",
-        },
-      );
+          headers: {
+          Authorization: `Bearer ${token}`,
+          },
+        });
 
       if (!res.ok) {
         throw new Error("Failed to delete event");

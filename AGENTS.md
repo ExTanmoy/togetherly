@@ -10,55 +10,50 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # togetherly
 
-Single Next.js 16 App Router app (React 19), no monorepo, no test suite. npm; Node 22+ is required by `cn`. The UI depends on a separate Express/Mongo backend on `:5000` — no backend code lives in this repo.
+Single Next.js 16 App Router app (React 19), npm, no monorepo and no test suite. Node 22+ is required by the `cn` dependency. The UI depends on a separate Express/Mongo backend on `:5000`; no backend code is in this repo.
 
 ## Commands
 
-- `npm run dev` — dev server at :3000.
+- `npm run dev` — dev server at `:3000`.
 - `npm run build` — production build; regenerates route types and typechecks.
-- `npm run lint` — plain `eslint` (flat config), no `next lint`. Lint one file: `npx eslint src/app/page.tsx`.
-- Typecheck only: `npx next typegen && npx tsc --noEmit`. `LayoutProps<'/'>` / `PageProps<'/route'>` are globals generated into `.next/types`; never hand-write those prop types.
-- No test runner installed — don't add `npm test`, Vitest, or Jest unprompted.
+- `npm run lint` — flat-config `eslint` (not `next lint`). One file: `npx eslint src/app/page.tsx`.
+- Typecheck only: `npx next typegen && npx tsc --noEmit`. `LayoutProps<'/'>` / `PageProps<'/route'>` are generated globals in `.next/types`; never hand-write them.
+- No test runner is installed; don't add `npm test`, Vitest, or Jest unprompted.
 
 ## Setup
 
-- `.env` (gitignored) needs `MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`; `EVENTS_API_URL` is optional (defaults to `http://localhost:5000`).
-- The :5000 backend must run for `/`, `/events`, `/events/manage`, `/events/[id]`, and `/events/joined` to render; they fetch it server-side.
+- `.env` (gitignored) needs `MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`. `EVENTS_API_URL` is optional and defaults to `http://localhost:5000`.
+- The `:5000` backend must be running for `/`, `/events`, `/events/[id]`, `/events/manage`, and `/events/joined` to render; they fetch it server-side.
 
-## Routes and current state
+## Routes, auth, and current state
 
-- Implemented: `/`, `/events`, `/events/[id]`, `/events/create`, `/events/manage`, `/events/joined`, `/login`, `/signup`, `/api/auth/[...all]`.
-- `/events/manage` currently lists every event; filtering by the logged-in organizer's email is still a TODO in `src/app/events/manage/page.tsx`.
-- Navbar account menu links "Create Event" to `/create` (no such route); the real page is `/events/create`.
-- The create form hardcodes `organizerEmail` to `organizer@togetherly.com`.
+- Pages: `/`, `/events`, `/events/[id]`, `/events/create`, `/events/manage`, `/events/joined`, `/login`, `/signup`, plus `/api/auth/[...all]`.
+- `src/proxy.ts` is Next 16's replacement for `middleware.ts`; it redirects unauthenticated users to `/login` for `/events/create`, `/events/manage`, and `/events/joined`. Add protected routes to its `matcher`.
+- better-auth + MongoDB (`togetherly` database): server config `src/lib/auth.ts`, server helper `getServerSession()` in `src/lib/auth.server.ts`, client `authClient` in `src/lib/auth.client.ts` (`useSession`, `signIn.email`, `signUp.email`).
+- `/events/manage` filters all events down to the session user's email; `/events/create` takes `organizerEmail` from the session and doesn't let users edit it.
+- "Login/SignUp with Google" buttons are inert; no OAuth provider is configured.
+- Auth pages call `redirect('/')` inside client event handlers. This version's docs say `redirect` doesn't work there — use `useRouter().push()` if touching that flow.
 
 ## External API (localhost:5000)
 
-- Server reads in `src/lib/data.tsx`: `GET /events`, `GET /event/:id` (`no-store`).
-- Mutations/joins hardcode `http://localhost:5000` in components: `POST /create`, `PATCH|DELETE /event/:id`, `GET /joined/:email`, `GET /joined/check?eventId=&email=`, `POST /joined`, `DELETE /joined/:id`.
-- `getEventById` never throws — it returns `{ status: "success" | "not-found" | "error" }`; render per-status UI instead of try/catch.
-
-## Auth
-
-- better-auth + MongoDB: server config `src/lib/auth.ts`, client `src/lib/auth.client.ts` (`authClient`), route handler `src/app/api/auth/[...all]/route.ts`.
-- Server components: `auth.api.getSession({ headers: await headers() })` (see `src/app/events/joined/page.tsx`). Client: `authClient.useSession()`, `signIn.email`, `signUp.email`.
-- Not every page is protected; pages check the session themselves and render empty states.
+- Server reads live in `src/lib/data.tsx`: `getEvents()` calls `GET /events`; `getEventById()` calls `GET /event/:id` with `cache: "no-store"`.
+- `getEvents()` throws on a failed request; `getEventById()` never throws and returns `{ status: "success" | "not-found" | "error" }`. Render per-status UI instead of try/catch for the latter.
+- Event mutations and joined-event calls hardcode `http://localhost:5000` instead of using `EVENTS_API_URL`: `POST /create`, `PATCH|DELETE /event/:id`, `GET /joined/:email`, `GET /joined/check?eventId=&email=`, `POST /joined`, `DELETE /joined/:id`.
 
 ## Data fetching and caching
 
-- `next.config.ts` enables `cacheComponents`, `partialPrefetching`, and `reactCompiler`.
-- `getEvents()` is `"use cache"` + `cacheLife("minutes")` + `cacheTag("events")`; `getEventById()` is `cache: "no-store"`.
-- After creating/updating/deleting an event, call `revalidateEventsCache` (`src/components/events/actions/revalidateEventsCache.ts`) or `/events` stays stale. In this Next version `revalidateTag` takes two args: `revalidateTag("events", "max")`.
-- Anything reading `headers()`, session, or uncached data must sit inside `<Suspense>`, otherwise prerender fails under Cache Components. Keep the existing pattern on `/events`, `/events/[id]`, and `/events/joined`.
+- `next.config.ts` enables `cacheComponents`, `partialPrefetching`, `reactCompiler`, and the `@tailwindcss/turbopack` loader for `*.css`.
+- `getEvents()` is `"use cache"` + `cacheLife("seconds")` + `cacheTag("events")`. After creating/updating/deleting an event, call `revalidateEventsCache` (`src/components/events/actions/revalidateEventsCache.ts`); it uses this version's two-arg `revalidateTag("events", "max")`.
+- Under Cache Components, anything reading `headers()`, session, or uncached data must sit inside `<Suspense>` or prerender fails. `/events`, `/events/[id]`, `/events/manage`, and `/events/joined` show the pattern; `/events/[id]` also calls `await connection()` before the `no-store` fetch.
 - React Compiler is on: don't add `useMemo`/`useCallback` for performance; keep render pure.
 
 ## Structure and conventions
 
 - `@/*` → `src/*` (tsconfig + `components.json` aliases).
-- Home sections in `src/components/home/*`; event UI in `src/components/events/*`; shadcn UI in `src/components/ui`; helpers in `src/lib`.
-- Types in `src/types/index.ts` (`TEventCategory`, `IEventCard`, `IEventDetails`); static content in `src/data/*.json`.
+- Home sections in `src/components/home/*`; event UI in `src/components/events/*`; shadcn UI in `src/components/ui`; server helpers in `src/lib`.
+- Types in `src/types/index.ts` (`TEventCategory`, `IEventCard`, `IEventDetails`, `EventFetchResult`); static content in `src/data/*.json`.
 - shadcn uses `base-nova` on Base UI (`@base-ui/react`), not Radix. Add with `npx shadcn add <name>`, read usage with `npx shadcn docs <name>`; don't install Radix primitives.
-- `cn` comes from the `cn` npm package, re-exported by `src/lib/utils.ts`; generated UI files import `cn` from `"cn"` directly. Don't add clsx/tailwind-merge.
+- `cn` comes from the `cn` npm package; `src/lib/utils.ts` re-exports it for app code, while generated UI files import `cn` from `"cn"` directly. Don't add clsx/tailwind-merge.
 - Tailwind v4 is compiled by the Turbopack loader `@tailwindcss/turbopack` in `next.config.ts`. No `postcss.config.*` or `tailwind.config.*`; theme tokens belong in `src/app/globals.css` (`@theme inline` + CSS vars). Turbopack is the only bundler.
 
 ## Design system

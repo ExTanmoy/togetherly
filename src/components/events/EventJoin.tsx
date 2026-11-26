@@ -11,6 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Separator } from "../ui/separator";
 import { authClient } from "@/lib/auth.client";
 import { useEffect, useState } from "react";
+import { getTokenFromClient } from "@/lib/getTokenFromClient";
 
 const EventJoin = ({ event }: { event: IEventDetails }) => {
   const { data: session, isPending } = authClient.useSession();
@@ -57,8 +58,14 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
       }
 
       try {
+        const token = await getTokenFromClient();
         const checkRes = await fetch(
           `http://localhost:5000/joined/check?eventId=${event._id}&email=${encodeURIComponent(user.email)}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
         );
         if (checkRes.ok) {
           const checkData = await checkRes.json();
@@ -69,6 +76,11 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
           if (checkData.joined) {
             const listRes = await fetch(
               `http://localhost:5000/joined/${encodeURIComponent(user.email)}`,
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+              },
             );
             if (listRes.ok) {
               const joinedList = await listRes.json();
@@ -121,11 +133,13 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
 
     try {
       setIsSubmitting(true);
+      const token = await getTokenFromClient();
 
       const res = await fetch("http://localhost:5000/joined", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
         },
         body: JSON.stringify(joinedData),
       });
@@ -181,9 +195,14 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
 
     try {
       setIsSubmitting(true);
+      const token = await getTokenFromClient();
 
       const res = await fetch(`http://localhost:5000/joined/${joinedDocId}`, {
         method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${token}`,
+        },
       });
 
       if (!res.ok) {

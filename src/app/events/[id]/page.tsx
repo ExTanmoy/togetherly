@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import { getEventById } from "@/lib/data";
 import EventJoin from "@/components/events/EventJoin";
 import { IEventDetails } from "@/types";
-
+import { connection } from "next/server";
 
 const VOLUNTEER_GUIDELINES = [
   "Please check in at least 15 minutes ahead of the event to ensure everything is ready before activities begin.",
@@ -32,7 +32,6 @@ const VOLUNTEER_GUIDELINES = [
   "Follow the instructions of the event coordinators and cooperate with fellow volunteers throughout the activity.",
   "Treat every participant with kindness, respect, and understanding, regardless of their background or circumstances.",
 ] as const;
-
 
 function parseEventDate(value?: string) {
   if (!value) return null;
@@ -75,9 +74,7 @@ function getEventStatus(event: IEventDetails) {
   const providedStatus = event.status?.trim();
 
   if (providedStatus) {
-    return (
-      providedStatus.charAt(0).toUpperCase() + providedStatus.slice(1)
-    );
+    return providedStatus.charAt(0).toUpperCase() + providedStatus.slice(1);
   }
 
   const eventDate = parseEventDate(event.date);
@@ -91,8 +88,6 @@ function getEventStatus(event: IEventDetails) {
 
   return eventDay.getTime() < today.getTime() ? "Completed" : "Upcoming";
 }
-
-
 
 function DetailItem({
   icon: Icon,
@@ -215,8 +210,9 @@ function EventDetailsSkeleton() {
 async function EventContent({
   params,
 }: Pick<PageProps<"/events/[id]">, "params">) {
+  await connection();
   const { id } = await params;
-const result = await getEventById(id);
+  const result = await getEventById(id);
 
   if (result.status !== "success") {
     return <EventUnavailable status={result.status} />;
@@ -226,7 +222,6 @@ const result = await getEventById(id);
   const status = getEventStatus(event);
   const isUpcoming = status.toLowerCase() === "upcoming";
   const time = formatEventTime(event);
-
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -259,10 +254,7 @@ const result = await getEventById(id);
             </>
           ) : (
             <div className="flex size-full items-center justify-center">
-              <HandHeart
-                className="size-16 text-brand/35"
-                strokeWidth={1.25}
-              />
+              <HandHeart className="size-16 text-brand/35" strokeWidth={1.25} />
             </div>
           )}
         </div>
@@ -365,7 +357,7 @@ const result = await getEventById(id);
           </div>
 
           {/* Right Column: Sidebar */}
-          <EventJoin event = {event}/>
+          <EventJoin event={event} />
         </div>
       </article>
     </div>

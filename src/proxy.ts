@@ -17,9 +17,7 @@ console.log(user);
   } 
 }
 
-// Alternatively, you can use a default export:
-// export default function proxy(request: NextRequest) { ... }
 
 export const config = {
-  matcher: ['/events/create', '/events/joined', '/events/manage', '/events/:path'],
+  matcher: ['/events/create', '/events/joined', '/events/manage', '/events/:path'],  //
 }

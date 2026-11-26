@@ -8,13 +8,14 @@ import { CheckCircle2, Compass } from "lucide-react";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
+import { getTokenFromServer } from "@/lib/getTokenFromServer";
 
 interface IJoinedEvent {
   _id?: string;
   userName: string;
   email: string;
   userJoinDate: string;
-  eventId: string,
+  eventId: string;
   title: string;
   category: TEventCategory;
   date: string;
@@ -23,7 +24,7 @@ interface IJoinedEvent {
   organizerEmail: string;
 }
 
-  // Format joined date
+// Format joined date
 const formatJoinedDate = (dateString?: string): string => {
   if (!dateString) return "";
 
@@ -38,10 +39,9 @@ const formatJoinedDate = (dateString?: string): string => {
     day: "numeric",
     year: "numeric",
   }).format(parsedDate);
-}
+};
 
 async function getJoinedEvents(): Promise<IJoinedEvent[]> {
-
   const session = await auth.api.getSession({
     headers: await headers(), // you need to pass the headers object.
   });
@@ -51,10 +51,14 @@ async function getJoinedEvents(): Promise<IJoinedEvent[]> {
     return [];
   }
 
-  const res = await fetch(`http://localhost:5000/joined/${user?.email}`,
-    {cache: "no-store"},
-  );
-  if (!res.ok){
+  const token = await getTokenFromServer();
+  const res = await fetch(`http://localhost:5000/joined/${encodeURIComponent(user?.email)}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-store",
+  });
+  if (!res.ok) {
     return [];
   }
   const joinedEvents = await res.json();
@@ -64,8 +68,6 @@ async function getJoinedEvents(): Promise<IJoinedEvent[]> {
 
 const JoinedEventsList = async () => {
   const joinedEvents = await getJoinedEvents();
-
-
 
   if (!joinedEvents || joinedEvents.length === 0) {
     return (

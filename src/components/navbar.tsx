@@ -194,13 +194,17 @@ function UserMenu({ userName, userEmail, userImage }: UserMenuProps) {
       {isOpen && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-50 mt-2 w-48 overflow-hidden rounded-xl border border-border bg-popover p-1.5 shadow-lg"
+          className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-border bg-popover p-1.5 shadow-lg"
         >
-          <div className="mb-1 block rounded-lg bg-green-100 px-3 py-2 text-sm text-popover-foreground">
-            <p>{userName}</p>
-            <p>{userEmail}</p>
+          <div className="mb-1 rounded-lg bg-brand-soft px-3 py-2 dark:bg-brand/15">
+            <p className="truncate text-sm font-semibold text-brand dark:text-brand-accent">
+              {userName || "User"}
+            </p>
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+              {userEmail || "No email"}
+            </p>
           </div>
-          <hr />
+          <hr className="my-1 border-border/70" />
           <Link
             role="menuitem"
             href="/events/create"

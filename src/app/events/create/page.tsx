@@ -49,6 +49,7 @@ import EventCard from "@/components/events/EventCard";
 import { IEventCard, TEventCategory } from "@/types";
 import Image from "next/image";
 import { authClient } from "@/lib/auth.client";
+import { getTokenFromClient } from "@/lib/getTokenFromClient";
 
 // Cause Category definitions
 const CATEGORIES = [
@@ -140,9 +141,9 @@ const QUICK_PICK_IMAGES = [
 
 export default function CreateEventPage() {
   const {
-      data: session,
-      isPending, //loading state
-    } = authClient.useSession();
+    data: session,
+    isPending, //loading state
+  } = authClient.useSession();
 
   const userEmail = session?.user?.email ?? "";
 
@@ -190,23 +191,27 @@ export default function CreateEventPage() {
     setIsSubmitting(true);
 
     const payload: IEventCard = {
-  ...formData,
-  organizerEmail: resolvedOrganizerEmail,
-};
+      ...formData,
+      organizerEmail: resolvedOrganizerEmail,
+    };
 
     try {
+      const token = await getTokenFromClient()
+
       const res = await fetch("http://localhost:5000/create", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(payload),
       });
 
-      const data = await res.json();
+      const result = await res.json();
+      console.log(result);
 
       if (!res.ok) {
-        throw new Error(data?.message || "Failed to create event");
+        throw new Error(result?.message || "Failed to create event");
       }
       setIsSuccess(true);
       showSuccessToast(
@@ -285,7 +290,9 @@ export default function CreateEventPage() {
 
             <CardContent className="space-y-6 p-6 sm:p-8">
               {/* Event card preview */}
-              <EventCard event={{ ...formData, organizerEmail: resolvedOrganizerEmail }} />
+              <EventCard
+                event={{ ...formData, organizerEmail: resolvedOrganizerEmail }}
+              />
 
               <div className="flex flex-col gap-3 sm:flex-row">
                 <Link href="/events" className="flex-1">
@@ -639,7 +646,9 @@ export default function CreateEventPage() {
                       name="organizerEmail"
                       disabled
                       readOnly
-                      value={isPending ? "Loading email..." : resolvedOrganizerEmail}
+                      value={
+                        isPending ? "Loading email..." : resolvedOrganizerEmail
+                      }
                       className="h-10 cursor-not-allowed border-dashed border-border bg-muted/60 text-muted-foreground select-none"
                     />
 
