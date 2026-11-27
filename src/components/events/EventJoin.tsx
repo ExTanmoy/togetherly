@@ -65,7 +65,7 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
       try {
         const token = await getTokenFromClient();
         const checkRes = await fetch(
-          `http://localhost:5000/joined/check?eventId=${event._id}&email=${encodeURIComponent(user.email)}`,
+          `${process.env.NEXT_PUBLIC_API_URL}/joined/check?eventId=${event._id}&email=${encodeURIComponent(user.email)}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -80,7 +80,7 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
 
           if (checkData.joined) {
             const listRes = await fetch(
-              `http://localhost:5000/joined/${encodeURIComponent(user.email)}`,
+              `${process.env.NEXT_PUBLIC_API_URL}/joined/${encodeURIComponent(user.email)}`,
               {
                 headers: {
                   Authorization: `Bearer ${token}`,
@@ -144,7 +144,7 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
       setIsSubmitting(true);
       const token = await getTokenFromClient();
 
-      const res = await fetch("http://localhost:5000/joined", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/joined`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -227,7 +227,7 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
       setIsSubmitting(true);
       const token = await getTokenFromClient();
 
-      const res = await fetch(`http://localhost:5000/joined/${joinedDocId}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/joined/${joinedDocId}`, {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",

@@ -168,6 +168,7 @@ interface UserMenuProps {
 function UserMenu({ userName, userEmail, userImage }: UserMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const displayName = userName?.trim() || "User";
 
   useEffect(() => {
     if (!isOpen) return;
@@ -214,7 +215,18 @@ function UserMenu({ userName, userEmail, userImage }: UserMenuProps) {
         onClick={() => setIsOpen((open) => !open)}
         className="flex items-center gap-1.5 rounded-full border border-border bg-background py-1 pl-1 pr-2.5 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
       >
-        <ProfileAvatar key={userImage ?? ""} userImage={userImage} />
+        <span
+          className="group/avatar relative inline-flex shrink-0"
+          title={displayName}
+        >
+          <ProfileAvatar key={userImage ?? ""} userImage={userImage} />
+          <span
+            role="tooltip"
+            className="pointer-events-none invisible absolute top-full left-1/2 z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-border bg-popover px-2.5 py-1 text-xs font-medium text-popover-foreground opacity-0 shadow-md transition-all duration-150 group-hover/avatar:visible group-hover/avatar:opacity-100"
+          >
+            {displayName}
+          </span>
+        </span>
         <ChevronDown
           className={cn(
             "size-4 text-muted-foreground transition-transform",

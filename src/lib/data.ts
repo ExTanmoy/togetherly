@@ -3,10 +3,6 @@ import type { EventFetchResult, IEventCard, IEventDetails } from "@/types";
 // import { getTokenFromServer } from "./getTokenFromServer";
 
 
-
-const EVENTS_API_URL = process.env.EVENTS_API_URL || "http://localhost:5000";
-
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -18,7 +14,7 @@ export default async function getEvents(): Promise<IEventCard[]> {
   cacheLife("seconds");
   cacheTag("events");
 
-  const res = await fetch(`${EVENTS_API_URL}/events`);
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/events`);
 
   if (!res.ok) {
     throw new Error("Failed to load events");
@@ -36,7 +32,7 @@ export async function getEventById(id: string): Promise<EventFetchResult> {
     // const token = await getTokenFromServer()
 
     const res = await fetch(
-      `${EVENTS_API_URL}/event/${encodeURIComponent(id)}`, {
+      `${process.env.NEXT_PUBLIC_API_URL}/event/${encodeURIComponent(id)}`, {
         // headers: {
         //   Authorization: `Bearer ${token}`
         // },

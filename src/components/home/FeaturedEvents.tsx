@@ -8,7 +8,7 @@ import { connection } from "next/server";
 // using mongodb limit operator
 async function getUpcomingEventsFromDB(): Promise<IEventCard[]> {
   try {
-    const res = await fetch("http://localhost:5000/events/upcoming", {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/events/upcoming`, {
       cache: "no-store",
     });
 
@@ -17,7 +17,7 @@ async function getUpcomingEventsFromDB(): Promise<IEventCard[]> {
     }
 
     const data = await res.json();
-    return Array.isArray(data) ? data.slice(0, 6) : [];
+    return Array.isArray(data) ? data : [];
   } catch (error) {
     console.error("Failed to load upcoming events:", error);
     return [];

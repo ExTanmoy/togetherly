@@ -95,7 +95,7 @@ export default function ManageEventsList({
     try {
       const token = await getTokenFromClient();
       const res = await fetch(
-        `http://localhost:5000/event/${editingEvent._id}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/event/${editingEvent._id}`,
         {
           method: "PATCH",
           headers: {
@@ -151,7 +151,7 @@ export default function ManageEventsList({
     try {
       const token = await getTokenFromClient();
       const res = await fetch(
-        `http://localhost:5000/event/${deletingEvent._id}`, 
+        `${process.env.NEXT_PUBLIC_API_URL}/event/${deletingEvent._id}`, 
         {
           method: "DELETE",
           headers: {

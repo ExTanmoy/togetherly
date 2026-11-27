@@ -52,7 +52,7 @@ async function getJoinedEvents(): Promise<IJoinedEvent[]> {
   }
 
   const token = await getTokenFromServer();
-  const res = await fetch(`http://localhost:5000/joined/${encodeURIComponent(user?.email)}`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/joined/${encodeURIComponent(user?.email)}`, {
     headers: {
       Authorization: `Bearer ${token}`,
     },

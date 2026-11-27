@@ -198,7 +198,7 @@ export default function CreateEventPage() {
     try {
       const token = await getTokenFromClient()
 
-      const res = await fetch("http://localhost:5000/create", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/create`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
