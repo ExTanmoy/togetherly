@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import type { EventFetchResult, IEventCard, IEventDetails } from "@/types";
-import { getTokenFromServer } from "./getTokenFromServer";
+// import { getTokenFromServer } from "./getTokenFromServer";
 
 
 
@@ -33,13 +33,13 @@ export default async function getEvents(): Promise<IEventCard[]> {
 // event by ID
 export async function getEventById(id: string): Promise<EventFetchResult> {
   try {
-    const token = await getTokenFromServer()
+    // const token = await getTokenFromServer()
 
     const res = await fetch(
       `${EVENTS_API_URL}/event/${encodeURIComponent(id)}`, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        },
+        // headers: {
+        //   Authorization: `Bearer ${token}`
+        // },
         cache: "no-store"
       }  
     );

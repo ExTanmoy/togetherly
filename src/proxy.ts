@@ -19,5 +19,5 @@ console.log(user);
 
 
 export const config = {
-  matcher: ['/events/create', '/events/joined', '/events/manage', '/events/:path'],  //
+  matcher: ['/events/create', '/events/joined', '/events/manage' ],  //'/events/:path'
 }
