@@ -58,6 +58,13 @@ export default function LoginPage() {
             setIsSubmitting(false)
         }
     }
+
+    const handleGoogleLogin = async () => {
+      const data = await authClient.signIn.social({
+    provider: "google",
+  });
+  console.log(data);
+    }
   return (
     <div className="max-w-6xl mx-auto flex flex-col gap-6 my-5">
       <Card>
@@ -96,7 +103,7 @@ export default function LoginPage() {
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? "Logging in..." : "Login"}
                 </Button>
-                <Button variant="outline" type="button">
+                <Button variant="outline" type="button" onClick={handleGoogleLogin}>
                   Login with Google
                 </Button>
                 <FieldDescription className="text-center">

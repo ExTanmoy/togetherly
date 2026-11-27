@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { FaFacebook, FaTwitter, FaInstagram, FaLinkedin } from "react-icons/fa";
+import { FaFacebook, FaInstagram, FaLinkedin } from "react-icons/fa";
+import { FaSquareXTwitter } from "react-icons/fa6";
 import { 
   MapPin, 
   Leaf, 
@@ -51,7 +52,7 @@ export function Footer() {
             <div className="flex items-center gap-2.5 pt-1">
               {[
                 { icon: FaFacebook, href: "#", label: "Facebook" },
-                { icon: FaTwitter, href: "#", label: "Twitter" },
+                { icon: FaSquareXTwitter, href: "#", label: "Twitter" },
                 { icon: FaInstagram, href: "#", label: "Instagram" },
                 { icon: FaLinkedin, href: "#", label: "LinkedIn" },
               ].map(({ icon: Icon, href, label }, idx) => (

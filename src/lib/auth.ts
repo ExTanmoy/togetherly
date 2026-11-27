@@ -10,15 +10,21 @@ export const auth = betterAuth({
   database: mongodbAdapter(db, {
     client,
   }),
-  emailAndPassword: { 
-    enabled: true, 
+  emailAndPassword: {
+    enabled: true,
   },
-  plugins: [ jwt() ],
+  plugins: [jwt()],
   session: {
-      cookieCache: {
-        enabled: true,
-        strategy: 'jwt',
-        maxAge: 6 * 24 * 60 * 60
-      }
-    }
+    cookieCache: {
+      enabled: true,
+      strategy: "jwt",
+      maxAge: 6 * 24 * 60 * 60,
+    },
+  },
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID as string,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+    },
+  },
 });

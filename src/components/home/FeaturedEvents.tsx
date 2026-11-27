@@ -1,22 +1,33 @@
-import getEvents from "@/lib/data";
-import { getLocalDateKey, getUpcomingEvents } from "@/lib/upcomingEvents";
+import { IEventCard } from "@/types";
 import { HeartHandshake } from "lucide-react";
 import Link from "next/link";
-import { connection } from "next/server";
 import { Suspense } from "react";
 import EventCard from "../events/EventCard";
+import { connection } from "next/server";
+
+// using mongodb limit operator
+async function getUpcomingEventsFromDB(): Promise<IEventCard[]> {
+  try {
+    const res = await fetch("http://localhost:5000/events/upcoming", {
+      cache: "no-store",
+    });
+
+    if (!res.ok) {
+      return [];
+    }
+
+    const data = await res.json();
+    return Array.isArray(data) ? data.slice(0, 6) : [];
+  } catch (error) {
+    console.error("Failed to load upcoming events:", error);
+    return [];
+  }
+}
 
 // async component for data fetching
 const FeaturedEventsGrid = async () => {
-  const events = await getEvents();
-
-  // "Today" depends on request time, so opt into dynamic rendering.
   await connection();
-  const featuredEvents = getUpcomingEvents(
-    events,
-    getLocalDateKey(new Date()),
-    6,
-  );
+  const featuredEvents = await getUpcomingEventsFromDB();
 
   if (featuredEvents.length === 0) {
     return (
@@ -32,6 +43,7 @@ const FeaturedEventsGrid = async () => {
         <EventCard
           key={event._id ?? `${event.title}-${index}`}
           event={event}
+          variant="default"
         />
       ))}
     </div>
@@ -86,7 +98,7 @@ const FeaturedEvents = () => {
         </div>
       </div>
 
-      {/* Wrapping data fetching component by suspense*/}
+      {/* Wrapping data fetching component by suspense */}
       <Suspense fallback={<FeaturedEventsSkeleton />}>
         <FeaturedEventsGrid />
       </Suspense>

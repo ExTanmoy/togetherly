@@ -4,7 +4,7 @@ import { ThemeToggle } from "./theme-toggle";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react"; 
+import { Suspense, useEffect, useRef, useState } from "react";
 import { ChevronDown, LogOut, Menu, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { showErrorToast, showInfoToast } from "@/components/custom-toast";
@@ -28,7 +28,6 @@ function isNavLinkActive(pathname: string, href: string): boolean {
   }
   return pathname === href;
 }
-
 
 function NavLinkItems({
   variant,
@@ -143,6 +142,23 @@ function LoginLink() {
   );
 }
 
+function ProfileAvatar({ userImage }: { userImage?: string | null }) {
+  const [imgError, setImgError] = useState(false);
+
+  return (
+    <Image
+      src={!imgError && userImage?.trim() ? userImage : "/images/icon-profile.svg"}
+      alt="Your profile"
+      width={32}
+      height={32}
+      unoptimized
+      referrerPolicy="no-referrer" 
+      onError={() => setImgError(true)}
+      className="size-8 rounded-full object-cover"
+    />
+  );
+}
+
 interface UserMenuProps {
   userName?: string | null;
   userEmail?: string | null;
@@ -198,14 +214,7 @@ function UserMenu({ userName, userEmail, userImage }: UserMenuProps) {
         onClick={() => setIsOpen((open) => !open)}
         className="flex items-center gap-1.5 rounded-full border border-border bg-background py-1 pl-1 pr-2.5 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
       >
-        <Image
-          src={userImage || "/images/icon-profile.svg"}
-          alt="Your profile"
-          width={10}
-          height={10}
-          unoptimized
-          className="size-8 rounded-full object-cover"
-        />
+        <ProfileAvatar key={userImage ?? ""} userImage={userImage} />
         <ChevronDown
           className={cn(
             "size-4 text-muted-foreground transition-transform",
@@ -315,10 +324,7 @@ export function Navbar() {
 
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           <Suspense fallback={<NavLinkFallback variant="desktop" />}>
-            <NavLinkItems
-              variant="desktop"
-              isAuthenticated={isAuthenticated}
-            />
+            <NavLinkItems variant="desktop" isAuthenticated={isAuthenticated} />
           </Suspense>
         </nav>
 
