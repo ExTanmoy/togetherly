@@ -14,24 +14,48 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { showErrorToast, showSuccessToast } from "@/components/custom-toast"
 import { authClient } from "@/lib/auth.client"
 import Link from "next/link"
-import { redirect } from "next/navigation"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
 
 export default function LoginPage() {
+    const router = useRouter()
+    const [isSubmitting, setIsSubmitting] = useState(false)
+
     const handleLogin = async (e:React.SubmitEvent<HTMLElement>) => {
         e.preventDefault()
+        if (isSubmitting) return
+
         const formData = new FormData(e.target)
         const user = Object.fromEntries(formData.entries()) as {email: string, password: string}
 
-        const {data, error} = await authClient.signIn.email({
-            ...user
-        })
-        if(data){
-            redirect('/')
-        }
-        if(error){
-            console.log(error);
+        setIsSubmitting(true)
+        try {
+            const { error } = await authClient.signIn.email({
+                ...user
+            })
+            if(error){
+                showErrorToast(
+                    "Login failed",
+                    error.message || "Invalid email or password. Please try again.",
+                )
+                return
+            }
+            showSuccessToast(
+                "Welcome back!",
+                "You are signed in. Redirecting you home.",
+            )
+            router.push('/')
+        } catch (error) {
+            console.error("Login error:", error)
+            showErrorToast(
+                "Login failed",
+                "Something went wrong. Please check your connection and try again.",
+            )
+        } finally {
+            setIsSubmitting(false)
         }
     }
   return (
@@ -69,7 +93,9 @@ export default function LoginPage() {
                 <Input id="password" name="password" type="password" required />
               </Field>
               <Field>
-                <Button type="submit">Login</Button>
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? "Logging in..." : "Login"}
+                </Button>
                 <Button variant="outline" type="button">
                   Login with Google
                 </Button>

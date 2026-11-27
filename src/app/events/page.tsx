@@ -2,14 +2,21 @@ import EventsFilter from "@/components/events/EventsFilter";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import getEvents from "@/lib/data";
+import { getLocalDateKey, getUpcomingEvents } from "@/lib/upcomingEvents";
 import { cn } from "cn";
 import { CalendarHeart, Plus } from "lucide-react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 const EventsDataLoader = async () => {
   const events = await getEvents();
-  return <EventsFilter events={events ?? []} />;
+
+  // "Today" depends on request time, so opt into dynamic rendering.
+  await connection();
+  const upcomingEvents = getUpcomingEvents(events, getLocalDateKey(new Date()));
+
+  return <EventsFilter events={upcomingEvents} />;
 };
 
 const EventsPage = () => {

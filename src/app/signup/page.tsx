@@ -14,24 +14,48 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { showErrorToast, showSuccessToast } from "@/components/custom-toast"
 import { authClient } from "@/lib/auth.client"
 import Link from "next/link"
-import { redirect } from "next/navigation"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
 
 export default function SignUpPage() {
+    const router = useRouter()
+    const [isSubmitting, setIsSubmitting] = useState(false)
+
     const handleSignUp = async (e:React.SubmitEvent<HTMLElement>) => {
         e.preventDefault()
-        const formData = new FormData(e.target)
-        const user = Object.fromEntries(formData.entries()) as {name: string, imageUrl: string, email: string, password: string}
+        if (isSubmitting) return
 
-        const {data, error} = await authClient.signUp.email({
-            ...user
-        })
-        if(data){
-            redirect('/')
-        }
-        if(error){
-            console.log(error);
+        const formData = new FormData(e.target)
+        const user = Object.fromEntries(formData.entries()) as {name: string, image: string, email: string, password: string}
+
+        setIsSubmitting(true)
+        try {
+            const { error } = await authClient.signUp.email({
+                ...user
+            })
+            if(error){
+                showErrorToast(
+                    "Sign up failed",
+                    error.message || "We could not create your account. Please try again.",
+                )
+                return
+            }
+            showSuccessToast(
+                "Account created!",
+                "Welcome to Togetherly. Redirecting you home.",
+            )
+            router.push('/')
+        } catch (error) {
+            console.error("Sign up error:", error)
+            showErrorToast(
+                "Sign up failed",
+                "Something went wrong. Please check your connection and try again.",
+            )
+        } finally {
+            setIsSubmitting(false)
         }
     }
   return (
@@ -83,7 +107,9 @@ export default function SignUpPage() {
                 <Input id="password" name="password" type="password" required />
               </Field>
               <Field>
-                <Button type="submit">SignUp</Button>
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? "Creating account..." : "SignUp"}
+                </Button>
                 <Button variant="outline" type="button">
                   SignUp with Google
                 </Button>

@@ -12,6 +12,11 @@ import { Separator } from "../ui/separator";
 import { authClient } from "@/lib/auth.client";
 import { useEffect, useState } from "react";
 import { getTokenFromClient } from "@/lib/getTokenFromClient";
+import {
+  showErrorToast,
+  showInfoToast,
+  showSuccessToast,
+} from "@/components/custom-toast";
 
 const EventJoin = ({ event }: { event: IEventDetails }) => {
   const { data: session, isPending } = authClient.useSession();
@@ -110,6 +115,10 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
     if (!user?.email) {
       console.log("Please sign in first");
       setErrorMessage("Please log in first to join this event.");
+      showErrorToast(
+        "Sign in required",
+        "Please log in first to join this event.",
+      );
       return false;
     }
 
@@ -149,6 +158,10 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
         const errorText = await res.text();
         console.error("Server error response:", res.status, errorText);
         setErrorMessage("Could not join event. Please try again.");
+        showErrorToast(
+          "Could not join event",
+          "Something went wrong while joining. Please try again.",
+        );
         return false;
       }
 
@@ -163,10 +176,19 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
         setJoinedDocId(joinedDatabase.insertedId);
       }
 
+      showSuccessToast(
+        "You joined this event!",
+        `"${event.title}" has been added to your joined events.`,
+      );
+
       return true;
     } catch (error) {
       console.error("Failed to join event:", error);
       setErrorMessage("Network or server error occurred.");
+      showErrorToast(
+        "Could not join event",
+        "A network or server error occurred. Please try again.",
+      );
       return false;
     } finally {
       setIsSubmitting(false);
@@ -178,6 +200,10 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
 
     if (!user?.email || !event?._id) {
       setErrorMessage("Please sign in first to unjoin this event.");
+      showErrorToast(
+        "Sign in required",
+        "Please log in first to leave this event.",
+      );
       return;
     }
 
@@ -189,6 +215,10 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
     if (!joinedDocId) {
       setErrorMessage(
         "Joined record ID not found. Please refresh and try again.",
+      );
+      showErrorToast(
+        "Could not leave event",
+        "We couldn't find your join record. Please refresh and try again.",
       );
       return;
     }
@@ -209,6 +239,10 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
         const errorText = await res.text();
         console.error("Unjoin server error:", res.status, errorText);
         setErrorMessage("Could not unjoin event. Please try again.");
+        showErrorToast(
+          "Could not leave event",
+          "Something went wrong while leaving. Please try again.",
+        );
         return;
       }
 
@@ -218,9 +252,15 @@ const EventJoin = ({ event }: { event: IEventDetails }) => {
       // After a successful unjoin, set isJoined to false & set joinedDocId to null to show 'Join Event' again.
       setIsJoined(false);
       setJoinedDocId(null);
+
+      showInfoToast("Event left", `You have left "${event.title}".`);
     } catch (error) {
       console.error("Failed to unjoin event:", error);
       setErrorMessage("Network or server error occurred while unjoining.");
+      showErrorToast(
+        "Could not leave event",
+        "A network or server error occurred. Please try again.",
+      );
     } finally {
       setIsSubmitting(false);
     }

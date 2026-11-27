@@ -5,8 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react"; 
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, LogOut, Menu, X } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { showErrorToast, showInfoToast } from "@/components/custom-toast";
 import { cn } from "@/lib/utils";
 import { authClient } from "@/lib/auth.client";
 
@@ -17,6 +18,9 @@ const navLinks = [
   { label: "Manage Events", href: "/events/manage" },
   { label: "Joined Events", href: "/events/joined" },
 ];
+
+// Public links shown to guests and while the session is still resolving.
+const guestNavLinks = navLinks.filter((link) => link.href === "/events");
 
 function isNavLinkActive(pathname: string, href: string): boolean {
   if (href === "/") {
@@ -29,15 +33,18 @@ function isNavLinkActive(pathname: string, href: string): boolean {
 function NavLinkItems({
   variant,
   onNavigate,
+  isAuthenticated,
 }: {
   variant: "desktop" | "mobile";
   onNavigate?: () => void;
+  isAuthenticated: boolean;
 }) {
   const pathname = usePathname();
+  const visibleLinks = isAuthenticated ? navLinks : guestNavLinks;
 
   return (
     <>
-      {navLinks.map((link) => {
+      {visibleLinks.map((link) => {
         const isActive = isNavLinkActive(pathname, link.href);
 
         if (variant === "mobile") {
@@ -82,7 +89,7 @@ function NavLinkItems({
 function NavLinkFallback({ variant }: { variant: "desktop" | "mobile" }) {
   return (
     <>
-      {navLinks.map((link) => (
+      {guestNavLinks.map((link) => (
         <Link
           key={link.href}
           href={link.href}
@@ -162,11 +169,27 @@ function UserMenu({ userName, userEmail, userImage }: UserMenuProps) {
   // Logout Handler
   const handleLogout = async () => {
     setIsOpen(false);
-    await authClient.signOut();
+    try {
+      const { error } = await authClient.signOut();
+      if (error) {
+        showErrorToast(
+          "Log out failed",
+          error.message || "We could not sign you out. Please try again.",
+        );
+        return;
+      }
+      showInfoToast("Signed out", "You have been logged out successfully.");
+    } catch (error) {
+      console.error("Logout error:", error);
+      showErrorToast(
+        "Log out failed",
+        "Something went wrong. Please check your connection and try again.",
+      );
+    }
   };
 
   return (
-    <div ref={menuRef} className="relative">
+    <div ref={menuRef} className="relative flex items-center gap-1.5">
       <button
         type="button"
         aria-expanded={isOpen}
@@ -189,6 +212,16 @@ function UserMenu({ userName, userEmail, userImage }: UserMenuProps) {
             isOpen && "rotate-180",
           )}
         />
+      </button>
+
+      <button
+        type="button"
+        onClick={handleLogout}
+        aria-label="Log out"
+        title="Log out"
+        className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+      >
+        <LogOut className="size-4" />
       </button>
 
       {isOpen && (
@@ -244,12 +277,14 @@ function UserMenu({ userName, userEmail, userImage }: UserMenuProps) {
   );
 }
 
-function AuthControls() {
-  const {
-    data: session,
-    isPending, //loading state
-  } = authClient.useSession();
+type Session = typeof authClient.$Infer.Session;
 
+interface AuthControlsProps {
+  session: Session | null;
+  isPending: boolean;
+}
+
+function AuthControls({ session, isPending }: AuthControlsProps) {
   // while checking the session a placeholder showing in a loading state .
   if (isPending) {
     return <div className="h-10 w-20 animate-pulse rounded-full bg-muted" />;
@@ -267,6 +302,11 @@ function AuthControls() {
 
 export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { data: session, isPending } = authClient.useSession();
+
+  // Guests and visitors whose session is still resolving only see public links,
+  // so restricted links never flash before authentication is known.
+  const isAuthenticated = !isPending && Boolean(session);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/85 backdrop-blur-md">
@@ -275,14 +315,17 @@ export function Navbar() {
 
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           <Suspense fallback={<NavLinkFallback variant="desktop" />}>
-            <NavLinkItems variant="desktop" />
+            <NavLinkItems
+              variant="desktop"
+              isAuthenticated={isAuthenticated}
+            />
           </Suspense>
         </nav>
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <div className="hidden items-center gap-2 sm:flex">
-            <AuthControls />
+            <AuthControls session={session} isPending={isPending} />
           </div>
           <button
             type="button"
@@ -315,12 +358,13 @@ export function Navbar() {
                 <NavLinkItems
                   variant="mobile"
                   onNavigate={() => setIsMenuOpen(false)}
+                  isAuthenticated={isAuthenticated}
                 />
               </Suspense>
             </div>
 
             <div className="mt-3 border-t border-border/70 pt-3 sm:hidden">
-              <AuthControls />
+              <AuthControls session={session} isPending={isPending} />
             </div>
           </div>
         </nav>

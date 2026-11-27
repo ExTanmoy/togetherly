@@ -29,6 +29,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { revalidateEventsCache } from "./actions/revalidateEventsCache";
 import { getTokenFromClient } from "@/lib/getTokenFromClient";
+import {
+  showDestructiveToast,
+  showErrorToast,
+  showSuccessToast,
+} from "@/components/custom-toast";
 
 const EVENT_CATEGORIES: TEventCategory[] = [
   "Donation",
@@ -112,9 +117,22 @@ export default function ManageEventsList({
         ),
       );
       setEditingEvent(null);
-      await revalidateEventsCache(editingEvent._id);
+      showSuccessToast(
+        "Event updated",
+        `"${formData.title}" has been saved.`,
+      );
+
+      try {
+        await revalidateEventsCache(editingEvent._id);
+      } catch (revalidateError) {
+        console.error("Failed to revalidate events cache:", revalidateError);
+      }
     } catch (error) {
       console.error("Error updating event:", error);
+      showErrorToast(
+        "Update failed",
+        "We couldn't save your changes. Please try again.",
+      );
     } finally {
       setIsUpdating(false);
     }
@@ -150,9 +168,22 @@ export default function ManageEventsList({
         prev.filter((item) => item._id !== deletingEvent._id),
       );
       setDeletingEvent(null);
-      await revalidateEventsCache(deletingEvent._id);
+      showDestructiveToast(
+        "Event deleted",
+        `"${deletingEvent.title}" has been removed.`,
+      );
+
+      try {
+        await revalidateEventsCache(deletingEvent._id);
+      } catch (revalidateError) {
+        console.error("Failed to revalidate events cache:", revalidateError);
+      }
     } catch (error) {
       console.error("Error deleting event:", error);
+      showErrorToast(
+        "Delete failed",
+        "We couldn't delete this event. Please try again.",
+      );
     } finally {
       setIsDeleting(false);
     }

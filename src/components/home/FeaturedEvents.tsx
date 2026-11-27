@@ -1,13 +1,22 @@
 import getEvents from "@/lib/data";
+import { getLocalDateKey, getUpcomingEvents } from "@/lib/upcomingEvents";
 import { HeartHandshake } from "lucide-react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import EventCard from "../events/EventCard";
 
 // async component for data fetching
 const FeaturedEventsGrid = async () => {
   const events = await getEvents();
-  const featuredEvents = events?.slice(5, 11) ?? [];
+
+  // "Today" depends on request time, so opt into dynamic rendering.
+  await connection();
+  const featuredEvents = getUpcomingEvents(
+    events,
+    getLocalDateKey(new Date()),
+    6,
+  );
 
   if (featuredEvents.length === 0) {
     return (
