@@ -1,23 +1,20 @@
-import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import {
   AlignLeft,
   CalendarDays,
-  CalendarX2,
   CheckCircle2,
   ChevronLeft,
   Clock,
   HandHeart,
   MapPin,
-  ServerCrash,
   ShieldCheck,
   Tag,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { getEventById } from "@/lib/data";
@@ -139,74 +136,6 @@ function SectionHeading({
   );
 }
 
-function EventUnavailable({ status }: { status: "not-found" | "error" }) {
-  const isNotFound = status === "not-found";
-  const Icon = isNotFound ? CalendarX2 : ServerCrash;
-
-  return (
-    <div className="mx-auto flex min-h-[65vh] max-w-7xl flex-col items-center justify-center px-4 py-16 text-center sm:px-6 lg:px-8">
-      <div className="flex size-20 items-center justify-center rounded-full bg-brand-soft text-brand shadow-sm dark:bg-brand/15 dark:text-brand-accent">
-        <Icon className="size-9" />
-      </div>
-
-      <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-        {isNotFound ? "Event not found" : "Unable to load this event"}
-      </h1>
-
-      <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
-        {isNotFound
-          ? "The event you are looking for may have been removed or the link may be incorrect."
-          : "We could not reach the events service. Please check your connection and try again in a moment."}
-      </p>
-
-      <Link
-        href="/events"
-        className={cn(
-          buttonVariants({ size: "lg" }),
-          "mt-8 h-11 rounded-full bg-brand px-6 text-brand-foreground shadow-sm hover:bg-brand/90",
-        )}
-      >
-        <ChevronLeft className="size-4" />
-        Back to upcoming events
-      </Link>
-    </div>
-  );
-}
-
-function EventDetailsSkeleton() {
-  return (
-    <div
-      className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8"
-      role="status"
-      aria-label="Loading event"
-    >
-      <span className="sr-only">Loading event...</span>
-
-      <div className="h-8 w-56 animate-pulse rounded-full bg-muted" />
-      <div className="mt-6 aspect-16/10 w-full animate-pulse rounded-2xl bg-muted sm:aspect-21/9 sm:rounded-3xl" />
-
-      <div className="mt-6 flex gap-2">
-        <div className="h-7 w-28 animate-pulse rounded-full bg-muted" />
-        <div className="h-7 w-24 animate-pulse rounded-full bg-muted" />
-      </div>
-
-      <div className="mt-4 h-10 w-3/4 animate-pulse rounded-xl bg-muted" />
-      <div className="mt-6 h-20 w-full animate-pulse rounded-2xl bg-muted" />
-
-      <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <div className="h-52 animate-pulse rounded-2xl bg-muted" />
-          <div className="h-72 animate-pulse rounded-2xl bg-muted" />
-        </div>
-        <div className="space-y-5">
-          <div className="h-44 animate-pulse rounded-2xl bg-muted" />
-          <div className="h-56 animate-pulse rounded-2xl bg-muted" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 async function EventContent({
   params,
 }: Pick<PageProps<"/events/[id]">, "params">) {
@@ -214,8 +143,12 @@ async function EventContent({
   const { id } = await params;
   const result = await getEventById(id);
 
-  if (result.status !== "success") {
-    return <EventUnavailable status={result.status} />;
+  if (result.status === "not-found") {
+    notFound();
+  }
+
+  if (result.status === "error") {
+    throw new Error("Unable to load this event");
   }
 
   const { event } = result;
@@ -367,9 +300,7 @@ async function EventContent({
 const EventDetailsPage = ({ params }: PageProps<"/events/[id]">) => {
   return (
     <main className="relative min-h-screen bg-background">
-      <Suspense fallback={<EventDetailsSkeleton />}>
-        <EventContent params={params} />
-      </Suspense>
+      <EventContent params={params} />
     </main>
   );
 };

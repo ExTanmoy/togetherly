@@ -7,19 +7,14 @@ import { cn } from "cn";
 import { CalendarHeart, Plus } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Suspense } from "react";
 
-const EventsDataLoader = async () => {
+const EventsPage = async () => {
   const events = await getEvents();
 
   // "Today" depends on request time, so opt into dynamic rendering.
   await connection();
   const upcomingEvents = getUpcomingEvents(events, getLocalDateKey(new Date()));
 
-  return <EventsFilter events={upcomingEvents} />;
-};
-
-const EventsPage = () => {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-12">
       <div className="flex items-center justify-between text-xs uppercase tracking-wider">
@@ -71,11 +66,7 @@ const EventsPage = () => {
 
       <Separator className="my-8 bg-border" />
 
-      <Suspense
-        fallback={<p className="text-muted-foreground">Loading events...</p>}
-      >
-        <EventsDataLoader />
-      </Suspense>
+      <EventsFilter events={upcomingEvents} />
     </div>
   );
 };

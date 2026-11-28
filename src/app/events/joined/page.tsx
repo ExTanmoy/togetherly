@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { CheckCircle2, Compass } from "lucide-react";
 import { headers } from "next/headers";
 import Link from "next/link";
-import { Suspense } from "react";
 import { getTokenFromServer } from "@/lib/getTokenFromServer";
 
 interface IJoinedEvent {
@@ -162,13 +161,7 @@ const JoinedEventsPage = () => {
       <Separator className="my-8 bg-border" />
 
       {/* Joined Events Grid */}
-      <Suspense
-        fallback={
-          <p className="text-muted-foreground">Loading joined events...</p>
-        }
-      >
-        <JoinedEventsList />
-      </Suspense>
+      <JoinedEventsList />
     </div>
   );
 };

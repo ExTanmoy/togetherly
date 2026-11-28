@@ -6,9 +6,8 @@ import getEvents from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { FolderKanban, Plus } from "lucide-react";
 import Link from "next/link";
-import { Suspense } from "react";
 
-const MyEventsLoader = async () => {
+const ManageEventPage = async () => {
   const session = await getServerSession();
   const userEmail = session?.user?.email;
 
@@ -17,10 +16,6 @@ const MyEventsLoader = async () => {
     ? allEvents.filter((event) => event.organizerEmail === userEmail)
     : [];
 
-  return <ManageEventsList initialEvents={myEvents} />;
-};
-
-const ManageEventPage = () => {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-12">
       {/* Top Eyebrow Bar */}
@@ -77,13 +72,7 @@ const ManageEventPage = () => {
       <Separator className="my-8 bg-border" />
 
       {/* Manageable Events List */}
-      <Suspense
-        fallback={
-          <p className="text-muted-foreground">Loading your events...</p>
-        }
-      >
-        <MyEventsLoader />
-      </Suspense>
+      <ManageEventsList initialEvents={myEvents} />
     </div>
   );
 };
