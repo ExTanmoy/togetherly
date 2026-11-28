@@ -160,6 +160,21 @@ export default function SignUpPage() {
     }
   }
 
+  const handleGoogleLogin = async () => {
+    try {
+      const { error } = await authClient.signIn.social({ provider: "google" });
+      if (error) {
+        showErrorToast(
+          "Google login failed",
+          error.message ?? "Please try again.",
+        );
+      }
+    } catch (err) {
+      console.error("Google login error:", err);
+      showErrorToast("Google login failed", "Something went wrong.");
+    }
+  };
+
   return (
     <div className="max-w-6xl mx-auto flex flex-col gap-6 my-5">
       <Card>
@@ -304,8 +319,8 @@ export default function SignUpPage() {
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? "Creating account..." : "SignUp"}
                 </Button>
-                <Button variant="outline" type="button">
-                  SignUp with Google
+                <Button variant="outline" type="button" onClick={handleGoogleLogin}>
+                  SignIn with Google
                 </Button>
                 <FieldDescription className="text-center">
                   have an account? <Link href="/login">Login</Link>

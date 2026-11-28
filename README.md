@@ -5,7 +5,6 @@ Togetherly is a community-driven event platform that helps people discover local
 ## Live Site
 
 **Client Application:** `https://togetherly-gamma.vercel.app/`  
-> Replace this placeholder with your deployed client-side URL before publishing this README.
 
 ## Features
 
