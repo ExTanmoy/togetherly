@@ -261,6 +261,14 @@ function UserMenu({ userName, userEmail, userImage }: UserMenuProps) {
           <hr className="my-1 border-border/70" />
           <Link
             role="menuitem"
+            href="/profile"
+            onClick={() => setIsOpen(false)}
+            className="block rounded-lg px-3 py-2 text-sm text-popover-foreground hover:bg-muted"
+          >
+            Edit Profile
+          </Link>
+          <Link
+            role="menuitem"
             href="/events/create"
             onClick={() => setIsOpen(false)}
             className="block rounded-lg px-3 py-2 text-sm text-popover-foreground hover:bg-muted"
